@@ -127,63 +127,6 @@ function connectButton(id, page) {
 }
 
 
-// ========================================
-// 6. LOGIN
-// ========================================
-
-const loginBtn = document.getElementById("loginBtn");
-
-if (loginBtn) {
-    loginBtn.addEventListener("click", async function () {
-        const email = document.getElementById("email")?.value.trim();
-        const password = document.getElementById("password")?.value;
-
-        if (!email || !password) {
-            alert("Please enter your email and password.");
-            return;
-        }
-
-        loginBtn.disabled = true;
-        loginBtn.textContent = "Logging in...";
-
-        try {
-            const response = await fetch(getBackendURL() + "/login", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ email, password })
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Login failed.");
-            }
-
-            if (!data.token || !data.user) {
-                throw new Error("The server did not return login details.");
-            }
-
-            localStorage.setItem("loggedIn", "true");
-            localStorage.setItem("ChatoraToken", data.token);
-            localStorage.setItem("ChatoraUserId", data.user.id);
-            localStorage.setItem("profileName", data.user.name || "");
-            localStorage.setItem("profilePhone", data.user.phone || "");
-            localStorage.setItem("profileEmail", data.user.email || "");
-
-            alert("Login successful!");
-            openChatoraPage("home.html");
-
-        } catch (error) {
-            console.error(error);
-            alert(error.message || "Cannot connect to Chatora server.");
-
-            loginBtn.disabled = false;
-            loginBtn.textContent = "Login";
-        }
-    });
-}
 
 
 // ========================================
