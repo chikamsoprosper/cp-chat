@@ -1,0 +1,296 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chatora - Linked Devices</title><style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f0f2f5;
+    color: #222;
+}
+
+header {
+    background: #075e54;
+    color: white;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+header button {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+header h2 {
+    font-size: 19px;
+}
+
+.container {
+    max-width: 650px;
+    margin: 20px auto;
+    padding: 15px;
+}
+
+.panel {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+h3 {
+    color: #075e54;
+    margin-bottom: 12px;
+}
+
+p {
+    line-height: 1.5;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+button.action {
+    background: #075e54;
+    color: white;
+    border: none;
+    padding: 13px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 8px;
+    font-size: 15px;
+}
+
+button.delete {
+    background: #c62828;
+    color: white;
+    border: none;
+    padding: 9px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 12px;
+}
+
+.device {
+    background: #f7f7f7;
+    padding: 16px;
+    border-radius: 9px;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.device strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #075e54;
+}
+
+.device small {
+    display: block;
+    color: #777;
+    margin-top: 8px;
+}
+
+.empty {
+    color: #777;
+    padding: 15px 0;
+    text-align: center;
+}
+
+.notice {
+    background: #fff4d6;
+    color: #684d00;
+    padding: 13px;
+    border-radius: 8px;
+    margin-top: 12px;
+    line-height: 1.5;
+}
+
+.device-icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+@media(max-width: 500px) {
+    .container {
+        margin: 5px auto;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+}
+</style></head><body><header>
+    <button id="backBtn" type="button">←</button>
+    <h2>Linked Devices</h2>
+</header><main class="container"><section class="panel">
+    <h3>Connect a Device</h3>
+
+    <p>
+        Add a name to keep track of a device you use
+        with Chatora.
+    </p>
+
+    <input
+        type="text"
+        id="deviceName"
+        placeholder="Enter device name"
+        maxlength="60"
+    >
+
+    <button class="action" id="addDeviceBtn">
+        + Add Device
+    </button>
+
+    <div class="notice">
+        This is currently a local device list, not secure
+        account linking. Adding a name here does not connect
+        another device or grant it access to your account.
+    </div>
+</section>
+
+<section class="panel">
+    <h3>Your Devices</h3>
+
+    <div id="devicesList"></div>
+</section>
+
+</main><script>
+const DEVICES_KEY = "ChatoraLinkedDevices";
+
+function getStorage(key, fallback) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return value === null ? fallback : value;
+    } catch (error) {
+        return fallback;
+    }
+}
+
+function saveStorage(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+}
+
+function displayDevices() {
+    const container = document.getElementById("devicesList");
+    const devices = getStorage(DEVICES_KEY, []);
+
+    container.innerHTML = "";
+
+    if (!devices.length) {
+        container.innerHTML =
+            '<p class="empty">No devices have been added yet.</p>';
+        return;
+    }
+
+    devices.forEach(function(device, index) {
+        const item = document.createElement("div");
+        item.className = "device";
+
+        const icon = document.createElement("div");
+        icon.className = "device-icon";
+        icon.textContent = device.type === "computer" ? "💻" : "📱";
+
+        const name = document.createElement("strong");
+        name.textContent = device.name;
+
+        const status = document.createElement("p");
+        status.textContent = "Saved in this browser";
+
+        const date = document.createElement("small");
+
+        const parsedDate = new Date(device.date);
+
+        date.textContent = "Added: " +
+            (Number.isNaN(parsedDate.getTime())
+                ? "Date unavailable"
+                : parsedDate.toLocaleString());
+
+        const removeBtn = document.createElement("button");
+        removeBtn.className = "delete";
+        removeBtn.textContent = "Remove Device";
+
+        removeBtn.addEventListener("click", function() {
+            if (!confirm("Remove this device from your local list?")) {
+                return;
+            }
+
+            const updated = getStorage(DEVICES_KEY, []);
+            updated.splice(index, 1);
+
+            saveStorage(DEVICES_KEY, updated);
+            displayDevices();
+        });
+
+        item.appendChild(icon);
+        item.appendChild(name);
+        item.appendChild(status);
+        item.appendChild(date);
+        item.appendChild(removeBtn);
+
+        container.appendChild(item);
+    });
+}
+
+document.getElementById("addDeviceBtn")
+.addEventListener("click", function() {
+    const nameInput = document.getElementById("deviceName");
+    const name = nameInput.value.trim();
+
+    if (!name) {
+        alert("Please enter a device name.");
+        nameInput.focus();
+        return;
+    }
+
+    const devices = getStorage(DEVICES_KEY, []);
+
+    devices.push({
+        id: Date.now().toString(),
+        name: name,
+        type: "other",
+        date: new Date().toISOString()
+    });
+
+    saveStorage(DEVICES_KEY, devices);
+
+    nameInput.value = "";
+
+    displayDevices();
+
+    alert("Device added to your local list!");
+});
+
+document.getElementById("backBtn")
+.addEventListener("click", function() {
+    window.location.href = "home.html";
+});
+
+window.addEventListener("storage", function(event) {
+    if (event.key === DEVICES_KEY) {
+        displayDevices();
+    }
+});
+
+displayDevices();
+</script></body>
+</html>

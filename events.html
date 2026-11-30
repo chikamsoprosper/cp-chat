@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chatora Events</title>
+
+<style>
+:root {
+    --bg: #0b1115;
+    --panel: #111b21;
+    --line: #202c33;
+    --text: #f1f3f5;
+    --muted: #aebac1;
+    --accent: #20a884;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+}
+
+header button {
+    border: 0;
+    background: none;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+header h1 {
+    font-size: 22px;
+    font-weight: 500;
+    margin: 0;
+}
+
+main {
+    max-width: 750px;
+    margin: auto;
+    padding: 18px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin: 12px 0 6px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 7px;
+    border: 1px solid #40515a;
+    background: #18252b;
+    color: white;
+}
+
+textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+button {
+    cursor: pointer;
+}
+
+.primary {
+    background: #075e54;
+    border: 0;
+    border-radius: 7px;
+    padding: 12px 16px;
+    color: white;
+}
+
+.secondary {
+    background: #26363d;
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 14px;
+    color: white;
+}
+
+.danger {
+    background: #8b3030;
+}
+
+.actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+
+.event {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 14px;
+}
+
+.event h3 {
+    margin: 0 0 9px;
+}
+
+.event p {
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.event small {
+    color: var(--accent);
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #17483d;
+    color: #8de0c4;
+    font-size: 12px;
+}
+
+.empty {
+    text-align: center;
+    padding: 35px 10px;
+    color: var(--muted);
+}
+
+@media(max-width:500px) {
+    main { padding: 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <button onclick="location.href='settings.html'">←</button>
+    <h1>Events</h1>
+</header>
+
+<main>
+
+    <div class="panel">
+        <h2 id="formHeading">Create an event</h2>
+
+        <form id="eventForm">
+
+            <label>Event name</label>
+            <input
+                type="text"
+                id="eventName"
+                maxlength="100"
+                placeholder="Enter event name"
+                required
+            >
+
+            <label>Event description</label>
+            <textarea
+                id="eventDescription"
+                maxlength="1000"
+                placeholder="Describe your event..."
+            ></textarea>
+
+            <label>Event date</label>
+            <input type="date" id="eventDate" required>
+
+            <label>Start time</label>
+            <input type="time" id="eventTime" required>
+
+            <label>Event location</label>
+            <input
+                type="text"
+                id="eventLocation"
+                maxlength="200"
+                placeholder="Enter event location"
+            >
+
+            <label>Event type</label>
+            <select id="eventType">
+                <option>Personal</option>
+                <option>Group</option>
+                <option>Community</option>
+                <option>Business</option>
+                <option>Other</option>
+            </select>
+
+            <div class="actions">
+                <button class="primary" type="submit" id="saveButton">
+                    Create event
+                </button>
+
+                <button
+                    class="secondary"
+                    type="button"
+                    id="cancelEdit"
+                    hidden
+                >
+                    Cancel editing
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <h2>Your events</h2>
+
+    <div class="actions">
+        <button class="secondary" id="allFilter">All</button>
+        <button class="secondary" id="upcomingFilter">Upcoming</button>
+        <button class="secondary" id="completedFilter">Completed</button>
+    </div>
+
+    <div id="eventsList"></div>
+
+</main>
+
+<script>
+(function() {
+
+"use strict";
+
+const $ = selector => document.querySelector(selector);
+
+const form = $("#eventForm");
+const list = $("#eventsList");
+
+let editingId = null;
+let currentFilter = "all";
+
+function getEvents() {
+    try {
+        return JSON.parse(localStorage.getItem("ChatoraEvents") || "[]");
+    } catch(error) {
+        return [];
+    }
+}
+
+function saveEvents(events) {
+    localStorage.setItem("ChatoraEvents", JSON.stringify(events));
+}
+
+function escapeHTML(value) {
+    return String(value || "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[char]));
+}
+
+function clearForm() {
+    form.reset();
+    editingId = null;
+
+    $("#formHeading").textContent = "Create an event";
+    $("#saveButton").textContent = "Create event";
+    $("#cancelEdit").hidden = true;
+}
+
+form.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const name = $("#eventName").value.trim();
+    const date = $("#eventDate").value;
+    const time = $("#eventTime").value;
+
+    if(!name || !date || !time) {
+        alert("Please complete the event name, date and time.");
+        return;
+    }
+
+    const events = getEvents();
+
+    const eventData = {
+        id: editingId || Date.now(),
+        name,
+        description: $("#eventDescription").value.trim(),
+        date,
+        time,
+        location: $("#eventLocation").value.trim(),
+        type: $("#eventType").value,
+        completed: false,
+        updatedAt: new Date().toISOString()
+    };
+
+    if(editingId) {
+
+        const index = events.findIndex(item => item.id === editingId);
+
+        if(index !== -1) {
+            eventData.completed = events[index].completed;
+            events[index] = eventData;
+        }
+
+    } else {
+
+        eventData.createdAt = new Date().toISOString();
+        events.push(eventData);
+
+    }
+
+    saveEvents(events);
+
+    clearForm();
+    renderEvents();
+
+});
+
+function editEvent(id) {
+
+    const eventData = getEvents().find(item => item.id === id);
+
+    if(!eventData) return;
+
+    editingId = id;
+
+    $("#eventName").value = eventData.name;
+    $("#eventDescription").value = eventData.description;
+    $("#eventDate").value = eventData.date;
+    $("#eventTime").value = eventData.time;
+    $("#eventLocation").value = eventData.location;
+    $("#eventType").value = eventData.type;
+
+    $("#formHeading").textContent = "Edit event";
+    $("#saveButton").textContent = "Save changes";
+    $("#cancelEdit").hidden = false;
+
+    window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+function deleteEvent(id) {
+
+    if(!confirm("Are you sure you want to delete this event?")) {
+        return;
+    }
+
+    const events = getEvents().filter(item => item.id !== id);
+
+    saveEvents(events);
+    renderEvents();
+
+}
+
+function toggleCompleted(id) {
+
+    const events = getEvents();
+
+    const item = events.find(event => event.id === id);
+
+    if(!item) return;
+
+    item.completed = !item.completed;
+
+    saveEvents(events);
+    renderEvents();
+
+}
+
+function renderEvents() {
+
+    let events = getEvents();
+
+    if(currentFilter === "upcoming") {
+        events = events.filter(item =>
+            !item.completed &&
+            item.date >= new Date().toISOString().slice(0,10)
+        );
+    }
+
+    if(currentFilter === "completed") {
+        events = events.filter(item => item.completed);
+    }
+
+    events.sort((a,b) =>
+        (a.date + a.time).localeCompare(b.date + b.time)
+    );
+
+    if(events.length === 0) {
+        list.innerHTML = `
+            <div class="empty">
+                <h3>No events found</h3>
+                <p>Create an event using the form above.</p>
+            </div>
+        `;
+        return;
+    }
+
+    list.innerHTML = events.map(item => `
+
+        <div class="event">
+
+            <span class="badge">
+                ${item.completed ? "Completed" : escapeHTML(item.type)}
+            </span>
+
+            <h3>${escapeHTML(item.name)}</h3>
+
+            <p>${escapeHTML(item.description)}</p>
+
+            <p>
+                📅 ${escapeHTML(item.date)}
+                <br>
+                🕒 ${escapeHTML(item.time)}
+                <br>
+                📍 ${escapeHTML(item.location || "No location specified")}
+            </p>
+
+            <div class="actions">
+
+                <button
+                    class="secondary"
+                    data-edit="${item.id}"
+                >
+                    Edit
+                </button>
+
+                <button
+                    class="secondary"
+                    data-complete="${item.id}"
+                >
+                    ${item.completed ? "Mark incomplete" : "Mark completed"}
+                </button>
+
+                <button
+                    class="primary danger"
+                    data-delete="${item.id}"
+                >
+                    Delete
+                </button>
+
+            </div>
+
+        </div>
+
+    `).join("");
+
+}
+
+list.addEventListener("click", function(event) {
+
+    const editButton = event.target.closest("[data-edit]");
+    const deleteButton = event.target.closest("[data-delete]");
+    const completeButton = event.target.closest("[data-complete]");
+
+    if(editButton) {
+        editEvent(Number(editButton.dataset.edit));
+    }
+
+    if(deleteButton) {
+        deleteEvent(Number(deleteButton.dataset.delete));
+    }
+
+    if(completeButton) {
+        toggleCompleted(Number(completeButton.dataset.complete));
+    }
+
+});
+
+$("#cancelEdit").addEventListener("click", clearForm);
+
+$("#allFilter").onclick = () => {
+    currentFilter = "all";
+    renderEvents();
+};
+
+$("#upcomingFilter").onclick = () => {
+    currentFilter = "upcoming";
+    renderEvents();
+};
+
+$("#completedFilter").onclick = () => {
+    currentFilter = "completed";
+    renderEvents();
+};
+
+renderEvents();
+
+})();
+</script>
+
+</body>
+</html>

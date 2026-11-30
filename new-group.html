@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chatora - New Group</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f0f2f5;
+    color: #222;
+}
+
+header {
+    background: #075e54;
+    color: white;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+header button {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+header h2 {
+    font-size: 19px;
+}
+
+.container {
+    max-width: 650px;
+    margin: 20px auto;
+    padding: 15px;
+}
+
+.panel {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+h3 {
+    color: #075e54;
+    margin-bottom: 15px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.contact {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.contact input {
+    width: auto;
+    margin: 0;
+}
+
+.contact span {
+    overflow-wrap: anywhere;
+}
+
+.action {
+    background: #075e54;
+    color: white;
+    border: none;
+    padding: 13px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    width: 100%;
+    font-size: 15px;
+}
+
+.delete {
+    background: #c62828;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.group-item {
+    background: #f7f7f7;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.group-item strong {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.empty {
+    color: #777;
+    padding: 12px 0;
+}
+
+.notice {
+    background: #fff4d6;
+    color: #684d00;
+    padding: 12px;
+    border-radius: 8px;
+    line-height: 1.5;
+    margin-top: 12px;
+}
+
+@media(max-width: 500px) {
+    .container {
+        margin: 5px auto;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <button type="button" id="groupBackBtn" onclick="history.back()">←</button>
+    <h2>New Group</h2>
+</header>
+
+<main class="container">
+
+    <section class="panel">
+        <h3>Group Information</h3>
+
+        <input
+            type="text"
+            id="groupName"
+            placeholder="Enter group name"
+            maxlength="60"
+        >
+
+        <textarea
+            id="groupDescription"
+            placeholder="Group description (optional)"
+            maxlength="300"
+        ></textarea>
+    </section>
+
+    <section class="panel">
+        <h3>Add Group Members</h3>
+
+        <input
+            type="search"
+            id="contactSearch"
+            placeholder="Search contacts..."
+        >
+
+        <div id="contactsList"></div>
+    </section>
+
+    <section class="panel">
+        <button class="action" id="createGroupBtn">
+            Create Group
+        </button>
+
+        <div class="notice">
+            Groups are currently saved on this browser.
+            Group messaging and online member synchronisation
+            will be connected to the Chatora backend later.
+        </div>
+    </section>
+
+    <section class="panel">
+        <h3>Your Groups</h3>
+        <div id="groupsList"></div>
+    </section>
+
+</main>
+
+<script>
+const CONTACTS_KEY = "ChatoraSavedContacts";
+const GROUPS_KEY = "ChatoraGroups";
+
+function getStorage(key, fallback) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return value === null ? fallback : value;
+    } catch (error) {
+        return fallback;
+    }
+}
+
+function saveStorage(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+}
+
+function getContactName(contact) {
+    return contact.name ||
+           contact.username ||
+           contact.phone ||
+           "Chatora User";
+}
+
+function getContactId(contact) {
+    return String(
+        contact.id ||
+        contact._id ||
+        contact.phone ||
+        getContactName(contact)
+    );
+}
+
+let contacts = getStorage(CONTACTS_KEY, []);
+
+function displayContacts(searchText = "") {
+    const container = document.getElementById("contactsList");
+    container.innerHTML = "";
+
+    const filtered = contacts.filter(function(contact) {
+        return getContactName(contact)
+            .toLowerCase()
+            .includes(searchText.toLowerCase());
+    });
+
+    if (!filtered.length) {
+        container.innerHTML =
+            '<p class="empty">No matching saved contacts found.</p>';
+        return;
+    }
+
+    filtered.forEach(function(contact) {
+        const label = document.createElement("label");
+        label.className = "contact";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = getContactId(contact);
+
+        const name = document.createElement("span");
+        name.textContent = getContactName(contact);
+
+        label.appendChild(checkbox);
+        label.appendChild(name);
+
+        container.appendChild(label);
+    });
+}
+
+function displayGroups() {
+    const container = document.getElementById("groupsList");
+    const groups = getStorage(GROUPS_KEY, []);
+
+    container.innerHTML = "";
+
+    if (!groups.length) {
+        container.innerHTML =
+            '<p class="empty">You have not created any groups yet.</p>';
+        return;
+    }
+
+    groups.forEach(function(group, index) {
+        const item = document.createElement("div");
+        item.className = "group-item";
+
+        const name = document.createElement("strong");
+        name.textContent = group.name;
+
+        const description = document.createElement("p");
+        description.textContent =
+            group.description || "No description";
+
+        const members = document.createElement("p");
+        members.textContent =
+            "Members: " + group.members.length;
+
+        const date = document.createElement("small");
+        date.textContent =
+            "Created: " +
+            new Date(group.createdAt).toLocaleString();
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "delete";
+        deleteBtn.textContent = "Delete Group";
+
+        deleteBtn.addEventListener("click", function() {
+            if (!confirm("Are you sure you want to delete this group?")) {
+                return;
+            }
+
+            const updated = getStorage(GROUPS_KEY, []);
+            updated.splice(index, 1);
+
+            saveStorage(GROUPS_KEY, updated);
+            displayGroups();
+        });
+
+        item.appendChild(name);
+        item.appendChild(description);
+        item.appendChild(members);
+        item.appendChild(date);
+        item.appendChild(document.createElement("br"));
+        item.appendChild(deleteBtn);
+
+        container.appendChild(item);
+    });
+}
+
+document.getElementById("contactSearch")
+.addEventListener("input", function() {
+    displayContacts(this.value);
+});
+
+document.getElementById("createGroupBtn")
+.addEventListener("click", function() {
+    const name = document.getElementById("groupName").value.trim();
+    const description =
+        document.getElementById("groupDescription").value.trim();
+
+    const selected = Array.from(
+        document.querySelectorAll("#contactsList input:checked")
+    ).map(function(checkbox) {
+        return checkbox.value;
+    });
+
+    if (!name) {
+        alert("Please enter a group name.");
+        return;
+    }
+
+    if (!selected.length) {
+        alert

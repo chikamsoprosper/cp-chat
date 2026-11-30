@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Communities - Chatora</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+:root {
+    --community-green: #128c4a;
+    --community-bg: #f7f8fa;
+    --community-card: #ffffff;
+    --community-text: #202c33;
+    --community-muted: #667781;
+    --community-border: #e5e9ec;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--community-bg);
+    color: var(--community-text);
+    font-family: Arial, sans-serif;
+}
+
+button, input, textarea, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.community-app {
+    max-width: 750px;
+    min-height: 100vh;
+    margin: auto;
+    background: var(--community-bg);
+    padding-bottom: 30px;
+}
+
+.community-header {
+    background: var(--community-card);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border-bottom: 1px solid var(--community-border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.community-header button {
+    border: none;
+    background: none;
+    font-size: 25px;
+}
+
+.community-header h2 {
+    margin: 0;
+    flex: 1;
+}
+
+.header-menu {
+    font-size: 24px;
+    border: none;
+    background: none;
+}
+
+.community-search {
+    padding: 15px;
+    background: var(--community-card);
+}
+
+.community-search input {
+    width: 100%;
+    padding: 13px 16px;
+    border: 1px solid var(--community-border);
+    border-radius: 25px;
+    outline: none;
+}
+
+.community-intro {
+    background: var(--community-card);
+    text-align: center;
+    padding: 25px 20px;
+    margin-bottom: 12px;
+}
+
+.intro-icon {
+    width: 90px;
+    height: 90px;
+    background: #e1f3e8;
+    border-radius: 50%;
+    margin: auto auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 45px;
+}
+
+.community-intro h2 {
+    margin: 8px 0;
+}
+
+.community-intro p {
+    color: var(--community-muted);
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+.primary-btn {
+    background: var(--community-green);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    padding: 13px 22px;
+    font-weight: bold;
+}
+
+.primary-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.section {
+    background: var(--community-card);
+    padding: 17px;
+    margin-bottom: 12px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.section-heading h3 {
+    margin: 0;
+}
+
+.muted {
+    color: var(--community-muted);
+    font-size: 13px;
+}
+
+.community-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--community-border);
+    cursor: pointer;
+}
+
+.community-card:last-child {
+    border-bottom: none;
+}
+
+.community-avatar {
+    width: 58px;
+    height: 58px;
+    border-radius: 13px;
+    background: #e1f3e8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 27px;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.community-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.community-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.community-info h4 {
+    margin: 0 0 6px;
+    overflow-wrap: anywhere;
+}
+
+.community-info p {
+    margin: 0;
+    color: var(--community-muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 30px 15px;
+    color: var(--community-muted);
+}
+
+.empty-state .empty-icon {
+    font-size: 42px;
+    margin-bottom: 10px;
+}
+
+.view {
+    display: none;
+}
+
+.view.active {
+    display: block;
+}
+
+.back-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: var(--community-card);
+    border-bottom: 1px solid var(--community-border);
+}
+
+.back-row button {
+    border: none;
+    background: none;
+    font-size: 23px;
+}
+
+.back-row h3 {
+    margin: 0;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--community-border);
+    border-radius: 9px;
+    outline: none;
+    background: white;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.secondary-btn {
+    background: #edf0f2;
+    border: none;
+    border-radius: 25px;
+    padding: 12px 20px;
+}
+
+.danger-btn {
+    background: #ffe8e8;
+    color: #c62828;
+    border: none;
+    border-radius: 9px;
+    padding: 10px 14px;
+}
+
+.detail-banner {
+    background: var(--community-card);
+    text-align: center;
+    padding: 25px 15px;
+}
+
+.detail-avatar {
+    width: 95px;
+    height: 95px;
+    margin: auto auto 12px;
+    border-radius: 18px;
+    background: #e1f3e8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 43px;
+    overflow: hidden;
+}
+
+.detail-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.detail-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.small-action {
+    border: 1px solid var(--community-border);
+    border-radius: 20px;
+    padding: 9px 14px;
+    background: white;
+    font-size: 13px;
+}
+
+.member-row, .group-row, .announcement-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--community-border);
+}
+
+.member-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #e5f2e9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.member-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.member-info strong {
+    display: block;
+    font-size: 14px;
+}
+
+.member-info small {
+    color: var(--community-muted);
+}
+
+.role-label {
+    font-size: 11px;
+    background: #e4f4e9;
+    color: #128c4a;
+    padding: 5px 8px;
+    border-radius: 15px;
+}
+
+.announcement {
+    background: #f2f7f3;
+    border-radius: 10px;
+    padding: 13px;
+    margin-bottom: 10px;
+}
+
+.announcement p {
+    line-height: 1.5;
+    margin: 8px 0;
+}
+
+.announcement small {
+    color: var(--community-muted);
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.55);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-box {
+    background: white;
+    width: 100%;
+    max-width: 450px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+.modal-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-heading h3 {
+    margin: 0;
+}
+
+.close-modal {
+    border: none;
+    background: none;
+    font-size: 24px;
+}
+
+.menu-options {
+    display: flex;
+    flex-direction: column;
+}
+
+.menu-options button {
+    background: white;
+    border: none;
+    border-bottom: 1px solid var(--community-border);
+    padding: 15px;
+    text-align: left;
+}
+
+#notice {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #263238;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 25px;
+    display: none;
+    z-index: 200;
+    max-width: 90%;
+    text-align: center;
+    font-size: 13px;
+}
+
+#notice.show {
+    display: block;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@media (max-width: 480px) {
+    .community-intro {
+        padding: 22px 15px;
+    }
+
+    .section {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="community-app">
+
+    <!-- MAIN COMMUNITIES PAGE -->
+    <div id="mainView" class="view active">
+
+        <header class="community-header">
+            <button id="backHome">←</button>
+            <h2>Communities</h2>
+            <button class="header-menu" id="mainMenuBtn">⋮</button>
+        </header>
+
+        <div class="community-search">
+            <input id="communitySearch" type="search"
+                   placeholder="Search your communities...">
+        </div>
+
+        <section class="community-intro">
+            <div class="intro-icon">👥</div>
+            <h2>Bring people together</h2>
+            <p>
+                Create communities to bring related groups together,
+                organize conversations and share important announcements.
+            </p>
+            <button class="primary-btn" id="createCommunityBtn">
+                + New Community
+            </button>
+        </section>
+
+        <section class="section">
+            <div class="section-heading">
+                <h3>Your Communities</h3>
+                <span class="muted" id="communityCount">0</span>
+            </div>
+
+            <div id="communityList"></div>
+        </section>
+
+    </div>
+
+    <!-- CREATE / EDIT COMMUNITY -->
+    <div id="formView" class="view">
+
+        <div class="back-row">
+            <button id="backFromForm">←</button>
+            <h3 id="formTitle">New Community</h3>
+        </div>
+
+        <section class="section">
+
+            <form id="communityForm">
+
+                <div class="form-group">
+                    <label>Community name *</label>
+                    <input id="communityName" maxlength="60"
+                           required placeholder="Enter community name">
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="communityDescription" maxlength="500"
+                              placeholder="What is this community about?"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Community picture</label>
+                    <input type="file" id="communityImage"
+                           accept="image/*">
+                    <small class="muted">Choose an image from your device.</small>
+                    <div id="imagePreview" class="community-avatar"
+                         style="margin-top:12px;">👥</div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="primary-btn">
+                        Save Community
+                    </button>
+                    <button type="button" class="secondary-btn"
+                            id="cancelCommunity">Cancel</button>
+                </div>
+
+            </form>
+
+        </section>
+    </div>
+
+    <!-- COMMUNITY DETAILS -->
+    <div id="detailView" class="view">
+
+        <div class="back-row">
+            <button id="backFromDetails">←</button>
+            <h3>Community</h3>
+            <button id="detailMenuBtn"
+                    style="margin-left:auto;border:0;background:none;font-size:23px;">
+                ⋮
+            </button>
+        </div>
+
+        <div class="detail-banner">
+            <div class="detail-avatar" id="detailAvatar">👥</div>
+            <h2 id="detailName"></h2>
+            <p id="detailDescription" class="muted"></p>
+            <p class="muted" id="detailMemberCount"></p>
+
+            <div class="detail-actions">
+                <button class="small-action" id="inviteBtn">🔗 Invite</button>
+                <button class="small-action" id="editBtn">✏️ Edit</button>
+                <button class="small-action" id="shareBtn">↗ Share</button>
+            </div>
+        </div>
+
+        <section class="section">
+            <div class="section-heading">
+                <h3>📢 Announcements</h3>
+                <button class="small-action" id="newAnnouncementBtn">
+                    + Post
+                </button>
+            </div>
+            <div id="announcementList"></div>
+        </section>
+
+        <section class="section">
+            <div class="section-heading">
+                <h3>💬 Community Groups</h3>
+                <button class="small-action" id="newGroupBtn">
+                    + Add Group
+                </button>
+            </div>
+            <div id="groupList"></div>
+        </section>
+
+        <section class="section">
+            <div class="section-heading">
+                <h3>👥 Members</h3>
+                <button class="small-action" id="addMemberBtn">
+                    + Add Member
+                </button>
+            </div>
+            <div id="memberList"></div>
+        </section>
+
+        <section class="section">
+            <h3>Community Settings</h3>
+            <p class="muted">Manage your community.</p>
+            <div class="menu-options">
+                <button id="communityPermissionsBtn">
+                    ⚙️ Permissions
+                </button>
+                <button id="communityInviteBtn">
+                    🔗 Invite link
+                </button>
+                <button id="leaveCommunityBtn">
+                    🚪 Leave community
+                </button>
+                <button id="deleteCommunityBtn"
+                        style="color:#c62828;">
+                    🗑️ Delete community
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+</div>
+
+<!-- MAIN MENU MODAL -->
+<div class="modal" id="menuModal">
+    <div class="modal-box">
+        <div class="modal-heading">
+            <h3>Community Options</h3>
+            <button class="close-modal" data-close="menuModal">×</button>
+        </div>
+        <div class="menu-options">
+            <button id="menuCreate">➕ Create Community</button>
+            <button id="menuSearch">🔍 Search Communities</button>
+            <button id="menuHelp">❓ Community Help</button>
+        </div>
+    </div>
+</div>
+
+<!-- GROUP MODAL -->
+<div class="modal" id="groupModal">
+    <div class="modal-box">
+        <div class="modal-heading">
+            <h3>Create Community Group</h3>
+            <button class="close-modal" data-close="groupModal">×</button>
+        </div>
+
+        <form id="groupForm">
+            <div class="form-group">
+                <label>Group name *</label>
+                <input id="groupName" required maxlength="60"
+                       placeholder="Enter group name">
+            </div>
+
+            <div class="form-group">
+                <label>Group description</label>
+                <textarea id="groupDescription"
+                          maxlength="300"></textarea>
+            </div>
+
+            <button class="primary-btn" type="submit">Create Group</button>
+        </form>
+    </div>
+</div>
+
+<!-- ANNOUNCEMENT MODAL -->
+<div class="modal" id="announcementModal">
+    <div class="modal-box">
+        <div class="modal-heading">
+            <h3>New Announcement</h3>
+            <button class="close-modal"
+                    data-close="announcementModal">×</button>
+        </div>
+
+        <form id="announcementForm">
+            <div class="form-group">
+                <label>Announcement *</label>
+                <textarea id="announcementText" required
+                          maxlength="2000"
+                          placeholder="Write your announcement..."></textarea>
+            </div>
+
+            <button class="primary-btn" type="submit">Publish</button>
+        </form>
+    </div>
+</div>
+
+<!-- ADD MEMBER MODAL -->
+<div class="modal" id="memberModal">
+    <div class="modal-box">
+        <div class="modal-heading">
+            <h3>Add Member</h3>
+            <button class="close-modal" data-close="memberModal">×</button>
+        </div>
+
+        <p class="muted">
+            This frontend demonstration lets you enter a member name.
+            Real Chatora account selection will be connected to the server later.
+        </p>
+
+        <form id="memberForm">
+            <div class="form-group">
+                <label>Member name *</label>
+                <input id="memberName" required maxlength="60"
+                       placeholder="Enter member name">
+            </div>
+
+            <div class="form-group">
+                <label>Role</label>
+                <select id="memberRole">
+                    <option value="Member">Member</option>
+                    <option value="Admin">Admin</option>
+                </select>
+            </div>
+
+            <button class="primary-btn" type="submit">Add Member</button>
+        </form>
+    </div>
+</div>
+
+<!-- PERMISSIONS MODAL -->
+<div class="modal" id="permissionsModal">
+    <div class="modal-box">
+        <div class="modal-heading">
+            <h3>Community Permissions</h3>
+            <button class="close-modal"
+                    data-close="permissionsModal">×</button>
+        </div>
+
+        <div class="form-group">
+            <label>
+                <input type="checkbox" id="adminOnlyAnnouncements">
+                Only admins can post announcements
+            </label>
+        </div>
+
+        <div class="form-group">
+            <label>
+                <input type="checkbox" id="adminOnlyGroups">
+                Only admins can create groups
+            </label>
+        </div>
+
+        <button class="primary-btn" id="savePermissions">
+            Save Permissions
+        </button>
+    </div>
+</div>
+
+<div id="notice"></div>
+
+<!-- Existing CP Chat script: handles your app's existing navigation/auth -->
+<script src="script.js"></script>
+
+<script>
+(function () {
+    "use strict";
+
+    const STORAGE_KEY = "cpChatCommunities";
+    const USER_KEY = "cpChatUserId";
+
+    let communities = [];
+    let activeCommunityId = null;
+    let editingCommunityId = null;
+    let selectedImage = "";
+    let noticeTimer;
+
+    const $ = id => document.getElementById(id);
+
+    function currentUser() {
+        return {
+            id: localStorage.getItem(USER_KEY) || "local-user",
+            name: localStorage.getItem("profileName") || "You"
+        };
+    }
+
+    function loadData() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+            communities = Array.isArray(saved) ? saved : [];
+        } catch (error) {
+            communities = [];
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(communities));
+    }
+
+    function makeId() {
+        return "community_" + Date.now() + "_" +
+               Math.random().toString(36).slice(2, 8);
+    }
+
+    function escapeHTML(value) {
+        return String(value || "").replace(/[&<>"']/g, function (char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[char];
+        });
+    }
+
+    function showNotice(message) {
+        const box = $("notice");
+        box.textContent = message;
+        box.classList.add("show");
+
+        clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => {
+            box.classList.remove("show");
+        }, 2800);
+    }
+
+    function showView(viewId) {
+        document.querySelectorAll(".view").forEach(view => {
+            view.classList.remove("active");
+        });
+
+        $(viewId).classList.add("active");
+        window.scrollTo(0, 0);
+    }
+
+    function openModal(id) {
+        $(id).classList.add("show");
+    }
+
+    function closeModal(id) {
+        $(id).classList.remove("show");
+    }
+
+    function getActiveCommunity() {
+        return communities.find(c => c.id === activeCommunityId);
+    }
+
+    function formatDate(date) {
+        return new Date(date).toLocaleString();
+    }
+
+    function avatarHTML(community) {
+        if (community.image) {
+            return '<img src="' + community.image + '" alt="">';
+        }
+        return "👥";
+    }
+
+    function renderCommunities(searchText) {
+        const list = $("communityList");
+        const search = (searchText || "").toLowerCase();
+
+        const filtered = communities.filter(c =>
+            (c.name || "").toLowerCase().includes(search) ||
+            (c.description || "").toLowerCase().includes(search)
+        );
+
+        $("communityCount").textContent = filtered.length;
+
+        if (!filtered.length) {
+            list.innerHTML =
+                '<div class="empty-state">' +
+                '<div class="empty-icon">👥</div>' +
+                '<strong>No communities found</strong>' +
+                '<p>Create a community or try another search.</p>' +
+                '</div>';
+            return;
+        }
+
+        list.innerHTML = filtered.map(c => `
+            <div class="community-card" data-community="${escapeHTML(c.id)}">
+                <div class="community-avatar">${avatarHTML(c)}</div>
+                <div class="community-info">
+                    <h4>${escapeHTML(c.name)}</h4>
+                    <p>${escapeHTML(c.description || "No description")}</p>
+                    <p>${(c.members || []).length} members ·
+                       ${(c.groups || []).length} groups</p>
+                </div>
+                <span>›</span>
+            </div>
+        `).join("");
+
+        list.querySelectorAll(".community-card").forEach(card => {
+            card.addEventListener("click", () => {
+                openCommunity(card.dataset.community);
+            });
+        });
+    }
+
+    function openCommunity(id) {
+        const community = communities.find(c => c.id === id);
+        if (!community) return;
+
+        activeCommunityId = id;
+        renderDetails();
+        showView("detailView");
+    }
+
+    function renderDetails() {
+        const c = getActiveCommunity();
+        if (!c) return;
+
+        $("detailName").textContent = c.name;
+        $("detailDescription").textContent =
+            c.description || "No description added.";
+
+        $("detailAvatar").innerHTML = avatarHTML(c);
+        $("detailMemberCount").textContent =
+            (c.members || []).length + " members · " +
+            (c.groups || []).length + " groups";
+
+        renderMembers();
+        renderGroups();
+        renderAnnouncements();
+    }
+
+    function renderMembers() {
+        const c = getActiveCommunity();
+        const list = $("memberList");
+        if (!c) return;
+
+        if (!c.members || !c.members.length) {
+            list.innerHTML = '<div class="empty-state">No members yet.</div>';
+            return;
+        }
+
+        list.innerHTML = c.members.map((member, index) => `
+            <div class="member-row">
+                <div class="member-avatar">👤</div>
+                <div class="member-info">
+                    <strong>${escapeHTML(member.name)}</strong>
+                    <small>${escapeHTML(member.role)}</small>
+                </div>
+                <span class="role-label">${escapeHTML(member.role)}</span>
+                ${member.id !== currentUser().id ?
+                    `<button class="danger-btn remove-member"
+                     data-index="${index}">Remove</button>` : ""}
+            </div>
+        `).join("");
+
+        list.querySelectorAll(".remove-member").forEach(button => {
+            button.addEventListener("click", () => {
+                if (!confirm("Remove this member?")) return;
+                c.members.splice(Number(button.dataset.index), 1);
+                saveData();
+                renderDetails();
+                showNotice("Member removed.");
+            });
+        });
+    }
+
+    function renderGroups() {
+        const c = getActiveCommunity();
+        const list = $("groupList");
+        if (!c) return;
+
+        if (!c.groups || !c.groups.length) {
+            list.innerHTML =
+                '<div class="empty-state">No groups created yet.</div>';
+            return;
+        }
+
+        list.innerHTML = c.groups.map((group, index) => `
+            <div class="group-row">
+                <div class="community-avatar">💬</div>
+                <div class="community-info">
+                    <h4>${escapeHTML(group.name)}</h4>
+                    <p>${escapeHTML(group.description || "Community group")}</p>
+                </div>
+                <button class="danger-btn remove-group"
+                        data-index="${index}">Remove</button>
+            </div>
+        `).join("");
+
+        list.querySelectorAll(".remove-group").forEach(button => {
+            button.addEventListener("click", () => {
+                if (!confirm("Remove this group?")) return;
+                c.groups.splice(Number(button.dataset.index), 1);
+                saveData();
+                renderDetails();
+                showNotice("Group removed.");
+            });
+        });
+    }
+
+    function renderAnnouncements() {
+        const c = getActiveCommunity();
+        const list = $("announcementList");
+        if (!c) return;
+
+        if (!c.announcements || !c.announcements.length) {
+            list.innerHTML =
+                '<div class="empty-state">No announcements yet.</div>';
+            return;
+        }
+
+        list.innerHTML = c.announcements.slice().reverse().map(item => `
+            <div class="announcement">
+                <strong>${escapeHTML(item.author)}</strong>
+                <p>${escapeHTML(item.text)}</p>
+                <small>${formatDate(item.createdAt)}</small>
+            </div>
+        `).join("");
+    }
+
+    function startCreate() {
+        editingCommunityId = null;
+        selectedImage = "";
+        $("communityForm").reset();
+        $("formTitle").textContent = "New Community";
+        $("imagePreview").innerHTML = "👥";
+        showView("formView");
+    }
+
+    function startEdit() {
+        const c = getActiveCommunity();
+        if (!c) return;
+
+        editingCommunityId = c.id;
+        selectedImage = c.image || "";
+
+        $("formTitle").textContent = "Edit Community";
+        $("communityName").value = c.name;
+        $("communityDescription").value = c.description || "";
+        $("imagePreview").innerHTML = c.image
+            ? avatarHTML(c) : "👥";
+
+        showView("formView");
+    }
+
+    $("communityForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const name = $("communityName").value.trim();
+        const description = $("communityDescription").value.trim();
+
+        if (!name) {
+            showNotice("Enter a community name.");
+            return;
+        }
+
+        if (editingCommunityId) {
+            const c = communities.find(item =>
+                item.id === editingCommunityId
+            );
+
+            if (!c) return;
+
+            c.name = name;
+            c.description = description;
+            c.image = selectedImage;
+            saveData();
+            renderDetails();
+            showView("detailView");
+            showNotice("Community updated.");
+        } else {
+            const user = currentUser();
+
+            const community = {
+                id: makeId(),
+                name,
+                description,
+                image: selectedImage,
+                createdAt: new Date().toISOString(),
+                createdBy: user.id,
+                members: [{
+                    id: user.id,
+                    name: user.name,
+                    role: "Admin"
+                }],
+                groups: [],
+                announcements: [],
+                settings: {
+                    adminOnlyAnnouncements: true,
+                    adminOnlyGroups: true
+                }
+            };
+
+            communities.push(community);
+            saveData();
+            renderCommunities();
+            showView("mainView");
+            showNotice("Community created.");
+        }
+    });
+
+    $("communityImage").addEventListener("change", function () {
+        const file = this.files[0];
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            showNotice("Please select an image.");
+            return;
+        }
+
+        if (file.size > 1024 * 1024) {
+            showNotice("Choose an image smaller than 1 MB.");
+            this.value = "";
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function () {
+            selectedImage = reader.result;
+            $("imagePreview").innerHTML =
+                '<img src="' + selectedImage + '" alt="Preview">';
+        };
+
+        reader.readAsDataURL(file);
+    });
+
+    $("groupForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const c = getActiveCommunity();
+        if (!c) return;
+
+        const name = $("groupName").value.trim();
+        const description = $("groupDescription").value.trim();
+
+        if (!name) return;
+
+        c.groups = c.groups || [];
+        c.groups.push({
+            id: makeId(),
+            name,
+            description,
+            createdAt: new Date().toISOString()
+        });
+
+        saveData();
+        $("groupForm").reset();
+        closeModal("groupModal");
+        renderDetails();
+        showNotice("Group created.");
+    });
+
+    $("announcementForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const c = getActiveCommunity();
+        if (!c) return;
+
+        const text = $("announcementText").value.trim();
+        if (!text) return;
+
+        c.announcements = c.announcements || [];
+        c.announcements.push({
+            id: makeId(),
+            text,
+            author: currentUser().name,
+            createdAt: new Date().toISOString()
+        });
+
+        saveData();
+        $("announcementForm").reset();
+        closeModal("announcementModal");
+        renderAnnouncements();
+        showNotice("Announcement published.");
+    });
+
+    $("memberForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const c = getActiveCommunity();
+        if (!c) return;
+
+        const name = $("memberName").value.trim();
+        if (!name) return;
+
+        c.members = c.members || [];
+
+        if (c.members.some(m =>
+            m.name.toLowerCase() === name.toLowerCase()
+        )) {
+            showNotice("That member is already listed.");
+            return;
+        }
+
+        c.members.push({
+            id: makeId(),
+            name,
+            role: $("memberRole").value
+        });
+
+        saveData();
+        $("memberForm").reset();
+        closeModal("memberModal");
+        renderDetails();
+        showNotice("Member added to the local preview.");
+    });
+
+    $("savePermissions").addEventListener("click", function () {
+        const c = getActiveCommunity();
+        if (!c) return;
+
+        c.settings = {
+            adminOnlyAnnouncements:
+                $("adminOnlyAnnouncements").checked,
+            adminOnlyGroups:
+                $("adminOnlyGroups").checked
+        };
+
+        saveData();
+        closeModal("permissionsModal");
+        showNotice("Permissions saved.");
+    });
+
+    $("communityPermissionsBtn").addEventListener("click", function () {
+        const c = getActiveCommunity();
+        if (!c) return;
+
+        $("adminOnlyAnnouncements").checked =
+            c.settings?.adminOnlyAnnouncements !== false;
+
+        $("adminOnlyGroups").checked =
+            c.settings?.adminOnlyGroups !== false;
+
+        openModal("permissionsModal");
+    });
+
+    function createInviteText(c) {
+        return "Join my Chatora community: " + c.name +
+               "\n\n" + (c.description || "");
+    }
+
+    async function shareCommunity() {
+        const c = getActiveCommunity();
+        if (!c) return;
+
+        const text = createInviteText(c);
+
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: c.name,
+                    text: text
+                });
+            } catch (error) {}
+        } else if (navigator.clipboard) {
+            try {
+                await navigator.clipboard.writeText(text);
+                showNotice("Community details copied.");
+            } catch (error) {
+                showNotice(text);
+            }
+        } else {
+            showNotice(text);
+        }
+    }
+
+    $("inviteBtn").addEventListener("click", shareCommunity);
+    $("shareBtn").addEventListener("click", shareCommunity);
+    $("communityInviteBtn").addEventListener("click", shareCommunity);
+
+    $("editBtn").addEventListener("click", startEdit);
+
+    $("deleteCommunityBtn").addEventListener("click", function () {
+        const c = getActiveCommunity();
+        if (!c) return;
+
+        if (!confirm("Permanently delete this community from this browser?")) {
+            return;
+        }
+
+        communities = communities.filter(item => item.id !== c.id);
+        activeCommunityId = null;
+        saveData();
+        renderCommunities();
+        showView("mainView");
+        showNotice("Community deleted from this browser.");
+    });
+
+    $("leaveCommunityBtn").addEventListener("click", function () {
+        const c = getActiveCommunity();
+        if (!c) return;
+
+        if (!confirm("Leave this community?")) return;
+
+        c.members = (c.members || []).filter(member =>
+            member.id !== currentUser().id
+        );
+
+        saveData();
+        activeCommunityId = null;
+        renderCommunities();
+        showView("mainView");
+        showNotice("You left the community in this browser.");
+    });
+
+    $("communitySearch").addEventListener("input", function () {
+        renderCommunities(this.value);
+    });
+
+    $("createCommunityBtn").addEventListener("click", startCreate);
+    $("menuCreate").addEventListener("click", function () {
+        closeModal("menuModal");
+        startCreate();
+    });
+
+    $("mainMenuBtn").addEventListener("click", function () {
+        openModal("menuModal");
+    });
+
+    $("menuSearch").addEventListener("click", function () {
+        closeModal("menuModal");
+        $("communitySearch").focus();
+    });
+
+    $("menuHelp").addEventListener("click", function () {
+        closeModal("menuModal");
+        showNotice("Create a community to bring related groups together.");
+    });
+
+    $("newGroupBtn").addEventListener("click", function () {
+        $("groupForm").reset();
+        openModal("groupModal");
+    });
+
+    $("newAnnouncementBtn").addEventListener("click", function () {
+        $("announcementForm").reset();
+        openModal("announcementModal");
+    });
+
+    $("addMemberBtn").addEventListener("click", function () {
+        $("memberForm").reset();
+        openModal("memberModal");
+    });
+
+    $("detailMenuBtn").addEventListener("click", function () {
+        const c = getActiveCommunity();
+        if (!c) return;
+
+        const choice = prompt(
+            "Community options:\n1. Edit community\n2. Share community\n3. Delete community\n\nEnter 1, 2 or 3:"
+        );
+
+        if (choice === "1") startEdit();
+        if (choice === "2") shareCommunity();
+        if (choice === "3") $("deleteCommunityBtn").click();
+    });
+
+    $("backHome").addEventListener("click", function () {
+        window.location.href = "home.html";
+    });
+
+    $("backFromForm").addEventListener("click", function () {
+        showView(editingCommunityId ? "detailView" : "mainView");
+    });
+
+    $("cancelCommunity").addEventListener("click", function () {
+        showView(editingCommunityId ? "detailView" : "mainView");
+    });
+
+    $("backFromDetails").addEventListener("click", function () {
+        activeCommunityId = null;
+        renderCommunities();
+        showView("mainView");
+    });
+
+    document.querySelectorAll("[data-close]").forEach(button => {
+        button.addEventListener("click", function () {
+            closeModal(this.dataset.close);
+        });
+    });
+
+    document.querySelectorAll(".modal").forEach(modal => {
+        modal.addEventListener("click", function (event) {
+            if (event.target === modal) {
+                modal.classList.remove("show");
+            }
+        });
+    });
+
+    loadData();
+    renderCommunities();
+
+})();
+</script>
+
+</body>
+</html>

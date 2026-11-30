@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chatora Camera</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #080d1c;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    height: 60px;
+    background: #123b80;
+    display: flex;
+    align-items: center;
+    padding: 0 15px;
+    gap: 15px;
+}
+
+header button {
+    border: none;
+    background: transparent;
+    color: white;
+    font-size: 27px;
+    cursor: pointer;
+}
+
+header h2 {
+    font-size: 19px;
+}
+
+.tabs {
+    display: flex;
+    justify-content: space-around;
+    background: #101a30;
+}
+
+.tabs button {
+    flex: 1;
+    padding: 17px 5px;
+    border: none;
+    background: transparent;
+    color: #aaa;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.tabs button.active {
+    color: #55b7ff;
+    border-bottom: 3px solid #55b7ff;
+}
+
+.camera-area {
+    width: 100%;
+    height: 55vh;
+    min-height: 280px;
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+#camera, #imagePreview, #videoPreview {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: black;
+}
+
+#imagePreview, #videoPreview {
+    display: none;
+}
+
+#message {
+    text-align: center;
+    padding: 15px;
+    color: #8fd5ff;
+    min-height: 45px;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+    padding: 20px 10px;
+}
+
+.control-button {
+    width: 52px;
+    height: 52px;
+    border: none;
+    border-radius: 50%;
+    background: #20385e;
+    color: white;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.capture-button {
+    width: 76px;
+    height: 76px;
+    border: 6px solid white;
+    border-radius: 50%;
+    background: #ddd;
+    cursor: pointer;
+}
+
+.recording {
+    background: red !important;
+}
+
+.preview-controls {
+    display: none;
+    justify-content: center;
+    gap: 35px;
+    padding: 20px;
+}
+
+.preview-controls button {
+    width: 62px;
+    height: 62px;
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.cancel-button {
+    background: #d93636;
+}
+
+.confirm-button {
+    background: #19b96b;
+}
+
+#galleryInput {
+    display: none;
+}
+
+#contactPanel {
+    display: none;
+    padding: 20px;
+    background: #101a30;
+}
+
+#contactPanel h3 {
+    text-align: center;
+}
+
+.contact {
+    padding: 15px;
+    margin: 8px 0;
+    background: #20385e;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.contact.selected {
+    border: 2px solid #19b96b;
+}
+
+#sendButton {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    background: #19b96b;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#sendButton:disabled {
+    background: #555;
+    cursor: not-allowed;
+}
+
+.hidden {
+    display: none !important;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <button id="backButton">←</button>
+    <h2>Chatora Camera</h2>
+</header>
+
+<div class="tabs">
+    <button id="photoTab" class="active">📸 PHOTO</button>
+    <button id="videoTab">🎥 VIDEO</button>
+    <button id="galleryTab">🖼 GALLERY</button>
+</div>
+
+<div class="camera-area">
+
+    <video id="camera" autoplay playsinline muted></video>
+
+    <img id="imagePreview" alt="Selected photo">
+
+    <video id="videoPreview" controls playsinline></video>
+
+</div>
+
+<div id="message">Choose Photo, Video or Gallery.</div>
+
+<div class="controls" id="cameraControls">
+
+    <button class="control-button" id="switchCamera">
+        🔄
+    </button>
+
+    <button class="capture-button" id="captureButton">
+    </button>
+
+    <button class="control-button" id="galleryButton">
+        🖼
+    </button>
+
+</div>
+
+<div class="preview-controls" id="previewControls">
+
+    <button class="cancel-button" id="cancelButton">
+        ✕
+    </button>
+
+    <button class="confirm-button" id="confirmButton">
+        ✓
+    </button>
+
+</div>
+
+<input
+    type="file"
+    id="galleryInput"
+    accept="image/*,video/*"
+>
+
+<div id="contactPanel">
+
+    <h3>Choose Contact</h3>
+
+    <div id="contactList">
+        Loading contacts...
+    </div>
+
+    <button id="sendButton" disabled>
+        Select a contact first
+    </button>
+
+</div>
+
+<script>
+
+const API_URL = "http://localhost:3000";
+
+const camera = document.getElementById("camera");
+const imagePreview = document.getElementById("imagePreview");
+const videoPreview = document.getElementById("videoPreview");
+
+const photoTab = document.getElementById("photoTab");
+const videoTab = document.getElementById("videoTab");
+const galleryTab = document.getElementById("galleryTab");
+
+const captureButton = document.getElementById("captureButton");
+const switchCamera = document.getElementById("switchCamera");
+const galleryButton = document.getElementById("galleryButton");
+
+const galleryInput = document.getElementById("galleryInput");
+
+const cameraControls = document.getElementById("cameraControls");
+const previewControls = document.getElementById("previewControls");
+
+const cancelButton = document.getElementById("cancelButton");
+const confirmButton = document.getElementById("confirmButton");
+
+const contactPanel = document.getElementById("contactPanel");
+const contactList = document.getElementById("contactList");
+const sendButton = document.getElementById("sendButton");
+
+const message = document.getElementById("message");
+
+let cameraStream = null;
+let mediaRecorder = null;
+let recordedChunks = [];
+let selectedFile = null;
+let selectedContact = null;
+
+let currentMode = "photo";
+let facingMode = "environment";
+let recording = false;
+let previewURL = null;
+
+
+// BACK BUTTON
+
+document.getElementById("backButton").onclick = function() {
+    stopCamera();
+    window.location.href = "home.html";
+};
+
+
+// STOP CAMERA
+
+function stopCamera() {
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+    }
+}
+
+
+// START CAMERA
+
+async function startCamera() {
+
+    stopCamera();
+
+    try {
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: facingMode
+            },
+            audio: currentMode === "video"
+        });
+
+        camera.srcObject = cameraStream;
+
+        camera.style.display = "block";
+        imagePreview.style.display = "none";
+        videoPreview.style.display = "none";
+
+        cameraControls.style.display = "flex";
+        previewControls.style.display = "none";
+        contactPanel.style.display = "none";
+
+        message.textContent =
+            currentMode === "photo"
+            ? "Ready to take a photo."
+            : "Ready to record a video.";
+
+    } catch (error) {
+
+        message.textContent =
+            "Camera unavailable. Check browser permission or use Gallery.";
+
+    }
+}
+
+
+// MODE SWITCHING
+
+function setMode(mode) {
+
+    currentMode = mode;
+
+    photoTab.classList.toggle("active", mode === "photo");
+    videoTab.classList.toggle("active", mode === "video");
+    galleryTab.classList.remove("active");
+
+    galleryInput.value = "";
+
+    startCamera();
+}
+
+photoTab.onclick = () => setMode("photo");
+
+videoTab.onclick = () => setMode("video");
+
+
+// SWITCH CAMERA
+
+switchCamera.onclick = function() {
+
+    facingMode =
+        facingMode === "environment"
+        ? "user"
+        : "environment";
+
+    startCamera();
+};
+
+
+// PHOTO CAPTURE AND VIDEO RECORDING
+
+captureButton.onclick = function() {
+
+    if (!cameraStream) {
+        message.textContent = "Camera is not ready.";
+        return;
+    }
+
+    if (currentMode === "photo") {
+
+        const canvas = document.createElement("canvas");
+
+        canvas.width = camera.videoWidth;
+        canvas.height = camera.videoHeight;
+
+        canvas.getContext("2d").drawImage(
+            camera,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+        canvas.toBlob(function(blob) {
+
+            if (!blob) {
+                message.textContent = "Could not capture photo.";
+                return;
+            }
+
+            selectedFile = new File(
+                [blob],
+                "chatora-photo.jpg",
+                { type: "image/jpeg" }
+            );
+
+            showPreview();
+
+        }, "image/jpeg");
+
+    } else {
+
+        if (!recording) {
+
+            recordedChunks = [];
+
+            const options = MediaRecorder.isTypeSupported("video/webm")
+                ? { mimeType: "video/webm" }
+                : {};
+
+            try {
+                mediaRecorder = new MediaRecorder(
+                    cameraStream,
+                    options
+                );
+            } catch (error) {
+                message.textContent = "Video recording is unavailable.";
+                return;
+            }
+
+            mediaRecorder.ondataavailable = function(event) {
+
+                if (event.data.size > 0) {
+                    recordedChunks.push(event.data);
+                }
+
+            };
+
+            mediaRecorder.onstop = function() {
+
+                const blob = new Blob(
+                    recordedChunks,
+                    {
+                        type: mediaRecorder.mimeType || "video/webm"
+                    }
+                );
+
+                selectedFile = new File(
+                    [blob],
+                    "cp-chat-video.webm",
+                    { type: blob.type }
+                );
+
+                recording = false;
+                captureButton.classList.remove("recording");
+
+                showPreview();
+
+            };
+
+            mediaRecorder.start();
+
+            recording = true;
+
+            captureButton.classList.add("recording");
+
+            message.textContent =
+                "Recording video... Tap the red button to stop.";
+
+        } else {
+
+            mediaRecorder.stop();
+
+            message.textContent = "Preparing video...";
+
+        }
+
+    }
+
+};
+
+
+// PREVIEW
+
+function showPreview() {
+
+    stopCamera();
+
+    camera.style.display = "none";
+
+    if (previewURL) {
+        URL.revokeObjectURL(previewURL);
+    }
+
+    previewURL = URL.createObjectURL(selectedFile);
+
+    if (selectedFile.type.startsWith("image/")) {
+
+        imagePreview.src = previewURL;
+
+        imagePreview.style.display = "block";
+        videoPreview.style.display = "none";
+
+    } else {
+
+        videoPreview.src = previewURL;
+
+        videoPreview.style.display = "block";
+        imagePreview.style.display = "none";
+
+    }
+
+    cameraControls.style.display = "none";
+    previewControls.style.display = "flex";
+
+    message.textContent =
+        "Preview your media. Tap ✓ to choose a contact.";
+
+}
+
+
+// GALLERY
+
+function openGallery() {
+
+    galleryTab.classList.add("active");
+
+    photoTab.classList.remove("active");
+    videoTab.classList.remove("active");
+
+    galleryInput.click();
+
+}
+
+galleryTab.onclick = openGallery;
+
+galleryButton.onclick = openGallery;
+
+
+galleryInput.onchange = function() {
+
+    const file = galleryInput.files[0];
+
+    if (!file) return;
+
+    if (
+        !file.type.startsWith("image/") &&
+        !file.type.startsWith("video/")
+    ) {
+        message.textContent = "Choose a valid photo or video.";
+        return;
+    }
+
+    selectedFile = file;
+
+    showPreview();
+
+};
+
+
+// CANCEL PREVIEW
+
+cancelButton.onclick = function() {
+
+    selectedFile = null;
+    selectedContact = null;
+
+    if (previewURL) {
+        URL.revokeObjectURL(previewURL);
+        previewURL = null;
+    }
+
+    imagePreview.src = "";
+    videoPreview.pause();
+    videoPreview.src = "";
+
+    galleryInput.value = "";
+
+    contactPanel.style.display = "none";
+
+    startCamera();
+
+};
+
+
+// GREEN TICK
+
+confirmButton.onclick = async function() {
+
+    if (!selectedFile) {
+        message.textContent = "Select a photo or video first.";
+        return;
+    }
+
+    cameraControls.style.display = "none";
+    previewControls.style.display = "none";
+
+    camera.style.display = "none";
+    imagePreview.style.display = "none";
+    videoPreview.style.display = "none";
+
+    contactPanel.style.display = "block";
+
+    message.textContent = "Select who you want to share with.";
+
+    await loadContacts();
+
+};
+
+
+// LOAD REAL CONTACTS
+
+async function loadContacts() {
+
+    const token = localStorage.getItem("chatoraToken");
+
+    if (!token) {
+        contactList.textContent = "Please log in first.";
+        return;
+    }
+
+    contactList.textContent = "Loading contacts...";
+
+    try {
+
+        const response = await fetch(
+            API_URL + "/users",
+            {
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not load contacts.");
+        }
+
+        const users = Array.isArray(data)
+            ? data
+            : data.users || [];
+
+        contactList.innerHTML = "";
+
+        if (users.length === 0) {
+            contactList.textContent = "No registered contacts found.";
+            return;
+        }
+
+        users.forEach(function(user) {
+
+            const contact = document.createElement("div");
+
+            contact.className = "contact";
+
+            contact.textContent = user.name || "Chatora User";
+
+            contact.onclick = function() {
+
+                document.querySelectorAll(".contact").forEach(
+                    item => item.classList.remove("selected")
+                );
+
+                contact.classList.add("selected");
+
+                selectedContact = user;
+
+                sendButton.disabled = false;
+                sendButton.textContent =
+                    "Continue with " + (user.name || "contact");
+
+            };
+
+            contactList.appendChild(contact);
+
+        });
+
+    } catch (error) {
+
+        contactList.textContent = error.message;
+
+    }
+
+}
+
+
+// SEND BUTTON
+
+sendButton.onclick = function() {
+
+    if (!selectedContact || !selectedFile) {
+        return;
+    }
+
+    message.textContent =
+        "Contact selected: " +
+        (selectedContact.name || "Chatora User") +
+        ". Media upload is not connected to the server yet.";
+
+    alert(
+        "You selected " +
+        (selectedContact.name || "Chatora User") +
+        ". The next step is connecting media upload and delivery."
+    );
+
+};
+
+
+// START
+
+startCamera();
+
+</script>
+
+</body>
+</html>

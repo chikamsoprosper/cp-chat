@@ -1,0 +1,251 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contacts | Chatora</title><style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f3f5f7;
+    color:#222;
+}
+
+header{
+    background:#075e54;
+    color:white;
+    padding:18px;
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+header a{
+    color:white;
+    text-decoration:none;
+    font-size:26px;
+}
+
+header h2{
+    margin:0;
+    font-size:20px;
+}
+
+.container{
+    max-width:600px;
+    margin:auto;
+    padding:15px;
+}
+
+.search{
+    width:100%;
+    padding:13px;
+    border:1px solid #ddd;
+    border-radius:25px;
+    margin:15px 0;
+    font-size:15px;
+}
+
+.contact-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.contact{
+    background:white;
+    padding:13px;
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.avatar{
+    width:48px;
+    height:48px;
+    border-radius:50%;
+    background:#075e54;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:19px;
+    font-weight:bold;
+    flex-shrink:0;
+}
+
+.contact-info{
+    flex:1;
+    min-width:0;
+    cursor:pointer;
+}
+
+.contact-info strong{
+    display:block;
+    margin-bottom:5px;
+}
+
+.contact-info small{
+    color:#777;
+}
+
+.delete-btn{
+    background:#ffe8e8;
+    color:#c62828;
+    padding:9px 11px;
+}
+
+.empty{
+    text-align:center;
+    color:#777;
+    padding:30px 10px;
+    background:white;
+    border-radius:10px;
+}
+
+.add-btn{
+    position:fixed;
+    right:22px;
+    bottom:25px;
+    width:58px;
+    height:58px;
+    border:0;
+    border-radius:50%;
+    background:#075e54;
+    color:white;
+    font-size:32px;
+    cursor:pointer;
+}
+</style></head><body><header>
+    <a href="home.html">‹</a>
+    <h2>Contacts</h2>
+</header><div class="container"><input
+    class="search"
+    type="search"
+    id="searchContacts"
+    placeholder="Search contacts..."
+>
+
+<div class="contact-list" id="contactList"></div>
+
+</div><button class="add-btn" id="addContactBtn">+</button>
+
+<script>
+const STORAGE_KEY = "ChatoraSavedContacts";
+
+function getContacts(){
+    try{
+        const data = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || "[]"
+        );
+
+        return Array.isArray(data) ? data : [];
+    }catch(error){
+        return [];
+    }
+}
+
+function saveContacts(contacts){
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(contacts)
+    );
+}
+
+function getInitials(name){
+    return (name || "?").trim()
+        .split(/\s+/)
+        .slice(0,2)
+        .map(word => word.charAt(0).toUpperCase())
+        .join("");
+}
+
+function renderContacts(filter=""){
+
+    const list = document.getElementById("contactList");
+    const search = filter.toLowerCase();
+
+    const contacts = getContacts()
+        .filter(contact =>
+            (contact.name || "").toLowerCase().includes(search) ||
+            (contact.phone || "").includes(search)
+        )
+        .sort((a,b) =>
+            (a.name || "").localeCompare(b.name || "")
+        );
+
+    list.innerHTML = "";
+
+    if(contacts.length === 0){
+        list.innerHTML = `
+            <div class="empty">
+                No saved contacts found.
+            </div>
+        `;
+        return;
+    }
+
+    contacts.forEach(contact => {
+
+        const item = document.createElement("div");
+        item.className = "contact";
+
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.textContent = getInitials(contact.name);
+
+        const info = document.createElement("div");
+        info.className = "contact-info";
+
+        const name = document.createElement("strong");
+        name.textContent = contact.name;
+
+        const phone = document.createElement("small");
+        phone.textContent = contact.phone;
+
+        info.append(name,phone);
+
+        info.onclick = function(){
+            location.href = "contact-profile.html?id=" +
+                encodeURIComponent(contact.id);
+        };
+
+        const remove = document.createElement("button");
+        remove.className = "delete-btn";
+        remove.textContent = "Delete";
+
+        remove.onclick = function(){
+
+            if(!confirm("Delete " + contact.name + "?")){
+                return;
+            }
+
+            saveContacts(
+                getContacts().filter(c => c.id !== contact.id)
+            );
+
+            renderContacts(
+                document.getElementById("searchContacts").value
+            );
+        };
+
+        item.append(avatar,info,remove);
+        list.appendChild(item);
+    });
+}
+
+document.getElementById("searchContacts")
+.addEventListener("input",function(){
+    renderContacts(this.value);
+});
+
+document.getElementById("addContactBtn")
+.addEventListener("click",function(){
+    location.href = "addcontact.html";
+});
+
+renderContacts();
+</script></body>
+</html>

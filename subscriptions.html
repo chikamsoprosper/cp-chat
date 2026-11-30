@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chatora | Free Features & Premium</title>
+  <style>
+    :root{--bg:#f4f6fb;--card:#fff;--text:#172033;--muted:#667085;--line:#e5e9f2;--brand:#1769ff;--brand2:#0e4fc4;--green:#138a55;--gold:#b7791f;--shadow:0 12px 35px rgba(20,35,70,.08)}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+    .top{background:#101b32;color:#fff;padding:17px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .brand{font-size:22px;font-weight:800;letter-spacing:.2px}.brand span{color:#71a5ff}
+    .top a{color:#fff;text-decoration:none;border:1px solid #52617c;padding:9px 13px;border-radius:10px;font-size:14px}
+    main{max-width:1050px;margin:30px auto;padding:0 16px 45px}
+    .hero{text-align:center;padding:24px 10px 30px}.eyebrow{color:var(--brand);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:1.2px}
+    h1{font-size:clamp(28px,5vw,43px);margin:10px 0}.hero p{max-width:680px;margin:0 auto;color:var(--muted);line-height:1.65}
+    h2{font-size:23px;margin:0 0 8px}.sub{color:var(--muted);margin:0 0 20px;line-height:1.55}
+    .section{margin:28px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:var(--shadow)}
+    .plan{position:relative}.plan.featured{border:2px solid var(--brand)}.tag{display:inline-block;background:#eaf1ff;color:var(--brand2);padding:6px 10px;border-radius:30px;font-size:12px;font-weight:700}
+    .price{font-size:30px;font-weight:800;margin:13px 0 3px}.muted{color:var(--muted);font-size:14px}
+    ul{padding-left:20px;margin:15px 0 0;line-height:1.9;color:#344054}
+    button,.button{border:0;border-radius:11px;background:var(--brand);color:white;padding:12px 16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+    button:hover,.button:hover{background:var(--brand2)}button.secondary{background:#edf2ff;color:#174ea6}button.secondary:hover{background:#dce7ff}
+    .plan button{width:100%;margin-top:18px}.freebox{border-left:5px solid var(--green)}
+    .verify{border-left:5px solid #2872d8}.verify .badge{display:inline-flex;align-items:center;gap:6px;color:#1769c2;font-weight:800;background:#eaf3ff;border-radius:30px;padding:7px 11px;font-size:13px}
+    .notice{background:#fff8e8;border:1px solid #f4dfad;color:#77520b;border-radius:12px;padding:13px 15px;line-height:1.55;font-size:14px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .modal{display:none;position:fixed;inset:0;background:rgba(8,17,35,.65);padding:18px;align-items:center;justify-content:center;z-index:10}
+    .modal.show{display:flex}.dialog{width:min(100%,520px);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:22px;box-shadow:0 20px 60px #0003}
+    .dialog h2{margin-bottom:7px}.close{float:right;background:#edf0f5;color:#333;padding:7px 11px}
+    label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+    input,textarea,select{width:100%;padding:12px;border:1px solid #cfd6e3;border-radius:10px;font:inherit;background:#fff;color:#172033}
+    textarea{min-height:90px;resize:vertical}.check{display:flex;align-items:flex-start;gap:9px;font-weight:400;line-height:1.5}.check input{width:auto;margin-top:4px}
+    .dialog .submit{width:100%;margin-top:16px}.status{margin-top:12px;color:var(--green);font-size:14px;line-height:1.5}
+    footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+    @media(max-width:520px){.top{padding:15px 4%}.card{padding:17px}.price{font-size:27px}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span>Chatora</span></div>
+    <a href="settings.html">← Back to Settings</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">Connect freely. Upgrade optionally.</div>
+      <h1>Chatora for everyone</h1>
+      <p>Core communication should always be free. Premium adds optional extras, while profile verification is based on an identity review—not on buying a subscription.</p>
+    </section>
+
+    <section class="section">
+      <div class="card freebox">
+        <h2>🟢 Free features — always free</h2>
+        <p class="sub">Everyone should be able to use the essential tools without paying.</p>
+        <div class="grid">
+          <ul>
+            <li>One-to-one text messaging</li><li>Voice messages</li><li>Voice and video calls</li><li>Group chats</li><li>Communities</li><li>Status updates</li>
+          </ul>
+          <ul>
+            <li>Photo, video and document sharing</li><li>Replies and message reactions</li><li>Message editing and deletion</li><li>Contact search and blocking</li><li>Basic privacy controls</li><li>Dark and light themes</li>
+          </ul>
+        </div>
+        <p class="muted">These are the planned free product features. Some may still need backend or calling-service development before they work fully.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>⭐ Chatora Premium</h2>
+      <p class="sub">Choose a Premium plan below. You do not need Premium to chat, call, or use essential privacy features.</p>
+      <div class="grid">
+        <article class="card plan">
+          <span class="tag">Free</span><div class="price">₦0</div><div class="muted">Always free</div>
+          <ul><li>All essential messaging tools</li><li>Basic profile customization</li><li>Groups and status</li><li>Core privacy settings</li><li>Link up to 2 devices</li></ul>
+          <button class="secondary" type="button" disabled>Current free plan</button>
+        </article>
+        <article class="card plan">
+          <span class="tag">Weekly Premium</span><div class="price">₦7,000</div><div class="muted">Per week</div>
+          <ul><li>Premium verified-badge eligibility</li><li>Request verification for one channel</li><li>Unlimited linked devices</li><li>Exclusive themes and profile decorations</li><li>Extra profile customization</li><li>Advanced organization tools</li><li>Premium sticker and design packs</li><li>Additional AI tools, when available</li></ul>
+          <button type="button" class="choose-plan" data-plan="Premium Weekly">Subscribe weekly</button>
+        </article>
+        <article class="card plan featured">
+          <span class="tag">Monthly Premium</span><div class="price">₦25,000</div><div class="muted">Per month</div>
+          <ul><li>Premium verified-badge eligibility</li><li>Request verification for one channel</li><li>Unlimited linked devices</li><li>Exclusive themes and profile decorations</li><li>Extra profile customization</li><li>Advanced organization tools</li><li>Premium sticker and design packs</li><li>Additional AI tools, when available</li></ul>
+          <button type="button" class="choose-plan" data-plan="Premium Monthly">Subscribe monthly</button>
+        </article>
+        <article class="card plan">
+          <span class="tag">Yearly Premium</span><div class="price">₦90,000</div><div class="muted">Per year</div>
+          <ul><li>All Premium benefits for a year</li><li>Premium verified-badge eligibility</li><li>Request verification for one channel</li><li>Unlimited linked devices</li><li>Exclusive themes and decorations</li><li>Advanced organization tools</li><li>Additional customization options</li></ul>
+          <button type="button" class="choose-plan" data-plan="Premium Yearly">Subscribe yearly</button>
+        </article>
+      </div>
+      <p class="notice" style="margin-top:16px">Demo only: these buttons do not charge money or activate a paid plan. Real payments must be connected securely through the backend before launch.</p>
+    </section>
+
+    <section class="section">
+      <div class="card verify">
+        <span class="badge">✓ Chatora Premium benefit</span>
+        <h2 style="margin-top:13px">Premium verified badge</h2>
+        <p class="sub">The Chatora verification badge is an optional Premium feature. Users must have an active Premium subscription and still pass Chatora's verification review before the badge is awarded.</p>
+        <ul>
+          <li>Available to Premium subscribers only.</li><li>One channel can be submitted for verification per Premium subscription.</li><li>Premium users have no fixed linked-device limit.</li>
+          <li>Payment alone does not guarantee approval.</li>
+          <li>Chatora must review the account's authenticity.</li>
+          <li>Approved accounts receive the verified badge on their profile.</li>
+        </ul>
+        <div class="actions"><button type="button" id="openVerify">Preview verification request</button></div>
+        <p class="muted" style="margin-top:12px">Frontend demonstration: this form saves a local preview request on this device only. Subscription checks, document review and actual badge activation will be connected to the backend later.</p>
+      </div>
+    </section>
+    <footer>Chatora • Essential communication stays free.</footer>
+  </main>
+
+  <div class="modal" id="planModal" role="dialog" aria-modal="true" aria-labelledby="planTitle">
+    <div class="dialog">
+      <button class="close" type="button" data-close="planModal">Close</button>
+      <h2 id="planTitle">Premium selection</h2>
+      <p id="planText" class="sub"></p>
+      <div class="notice">This is a preview only. No payment will be collected and Premium will not be activated.</div>
+      <button type="button" class="submit" id="savePlan">Save selection</button>
+      <p id="planStatus" class="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="modal" id="verifyModal" role="dialog" aria-modal="true" aria-labelledby="verifyTitle">
+    <div class="dialog">
+      <button class="close" type="button" data-close="verifyModal">Close</button>
+      <h2 id="verifyTitle">Verification request</h2>
+      <p class="sub">This request is for Premium subscribers. In the finished app, Chatora will check your active Premium status before accepting a verification request. Do not upload sensitive identity documents in this demo.</p>
+      <form id="verifyForm">
+        <label for="accountName">Account name</label><input id="accountName" name="accountName" maxlength="80" required>
+        <label for="username">Chatora username</label><input id="username" name="username" maxlength="40" placeholder="@username" required>
+        <label for="category">Account type</label>
+        <select id="category" name="category" required>
+          <option value="">Choose account type</option><option>Public figure</option><option>Business or brand</option><option>Organization</option><option>Creator</option><option>Other</option>
+        </select>
+        <label for="reason">Why should this account be verified?</label><textarea id="reason" name="reason" maxlength="600" required></textarea>
+        <label class="check"><input type="checkbox" id="confirmInfo" required><span>I confirm that these details are accurate and understand that submitting this form does not guarantee verification.</span></label>
+        <button class="submit" type="submit">Save demo request</button>
+        <p id="verifyStatus" class="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const $ = (id) => document.getElementById(id);
+      let selectedPlan = "";
+      function showModal(id){ $(id).classList.add("show"); }
+      function hideModal(id){ $(id).classList.remove("show"); }
+      document.querySelectorAll("[data-close]").forEach(btn => btn.addEventListener("click", () => hideModal(btn.dataset.close)));
+      document.querySelectorAll(".modal").forEach(modal => modal.addEventListener("click", e => { if(e.target === modal) modal.classList.remove("show"); }));
+
+      document.querySelectorAll(".choose-plan").forEach(btn => btn.addEventListener("click", () => {
+        selectedPlan = btn.dataset.plan;
+        $("planText").textContent = "You selected " + selectedPlan + ". This choice is only stored on this device as a frontend preview.";
+        $("planStatus").textContent = "";
+        showModal("planModal");
+      }));
+      $("savePlan").addEventListener("click", () => {
+        try {
+          localStorage.setItem("ChatoraSelectedPlan", selectedPlan);
+          $("planStatus").textContent = selectedPlan + " saved on this device. No payment was made and no Premium access was activated.";
+        } catch(e) {
+          $("planStatus").textContent = "Your browser could not save this selection.";
+        }
+      });
+
+      $("openVerify").addEventListener("click", () => showModal("verifyModal"));
+      $("verifyForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const request = {
+          accountName: $("accountName").value.trim(),
+          username: $("username").value.trim(),
+          category: $("category").value,
+          reason: $("reason").value.trim(),
+          submittedAt: new Date().toISOString(),
+          status: "Premium verification preview — not submitted to a review team"
+        };
+        if(!request.accountName || !request.username || !request.category || !request.reason) return;
+        try {
+          const requests = JSON.parse(localStorage.getItem("ChatoraVerificationRequests") || "[]");
+          requests.push(request);
+          localStorage.setItem("ChatoraVerificationRequests", JSON.stringify(requests));
+          $("verifyStatus").textContent = "Premium verification preview saved on this device only. No subscription was checked and your account is not verified yet.";
+          $("verifyForm").reset();
+        } catch(err) {
+          $("verifyStatus").textContent = "Could not save the demo request in this browser.";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

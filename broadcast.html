@@ -1,0 +1,407 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chatora - Broadcast</title><style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f0f2f5;
+    color: #222;
+}
+
+header {
+    background: #075e54;
+    color: white;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+header button {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+header h2 {
+    font-size: 19px;
+}
+
+.container {
+    max-width: 650px;
+    margin: 20px auto;
+    padding: 15px;
+}
+
+.panel {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+h3 {
+    color: #075e54;
+    margin-bottom: 15px;
+}
+
+p {
+    line-height: 1.5;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    margin: 8px 0;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.action {
+    background: #075e54;
+    color: white;
+    border: none;
+    padding: 13px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 10px;
+    font-size: 15px;
+}
+
+.delete {
+    background: #c62828;
+    color: white;
+    border: none;
+    padding: 9px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.contact {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.contact input {
+    width: auto;
+    margin: 0;
+}
+
+.contact span {
+    overflow-wrap: anywhere;
+}
+
+.draft {
+    background: #f7f7f7;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.draft strong {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.empty {
+    color: #777;
+    padding: 12px 0;
+}
+
+.notice {
+    background: #fff4d6;
+    color: #684d00;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 12px;
+    line-height: 1.5;
+}
+
+.counter {
+    color: #777;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+@media(max-width: 500px) {
+    .container {
+        margin: 5px auto;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+}
+</style></head><body><header>
+    <button id="backBtn" type="button">←</button>
+    <h2>Broadcast</h2>
+</header><main class="container"><section class="panel">
+    <h3>Create Broadcast</h3>
+
+    <p>
+        Select the contacts you want to receive your broadcast.
+    </p>
+
+    <input
+        type="search"
+        id="contactSearch"
+        placeholder="Search contacts..."
+    >
+
+    <div id="contactsList"></div>
+
+    <p class="counter" id="selectedCount">
+        0 contacts selected
+    </p>
+</section>
+
+<section class="panel">
+    <h3>Your Message</h3>
+
+    <textarea
+        id="broadcastMessage"
+        maxlength="5000"
+        placeholder="Write your broadcast message..."
+    ></textarea>
+
+    <p class="counter" id="messageCount">
+        0 / 5000 characters
+    </p>
+
+    <button class="action" id="saveBroadcastBtn">
+        Save Broadcast Draft
+    </button>
+
+    <div class="notice">
+        Broadcasts are currently saved as drafts on this device.
+        They are not delivered to recipients yet.
+    </div>
+</section>
+
+<section class="panel">
+    <h3>Broadcast Drafts</h3>
+    <div id="draftsList"></div>
+</section>
+
+</main><script>
+const CONTACTS_KEY = "ChatoraSavedContacts";
+const DRAFTS_KEY = "ChatoraBroadcastDrafts";
+
+function getStorage(key, fallback) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return value === null ? fallback : value;
+    } catch (error) {
+        return fallback;
+    }
+}
+
+function saveStorage(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+}
+
+function getContactName(contact) {
+    return contact.name ||
+           contact.username ||
+           contact.phone ||
+           "Chatora User";
+}
+
+function getContactId(contact) {
+    return String(
+        contact.id ||
+        contact._id ||
+        contact.phone ||
+        getContactName(contact)
+    );
+}
+
+let contacts = getStorage(CONTACTS_KEY, []);
+
+function updateSelectedCount() {
+    const selected = document.querySelectorAll(
+        "#contactsList input:checked"
+    ).length;
+
+    document.getElementById("selectedCount").textContent =
+        selected + (selected === 1 ? " contact selected" : " contacts selected");
+}
+
+function displayContacts(searchText = "") {
+    const container = document.getElementById("contactsList");
+    container.innerHTML = "";
+
+    const filtered = contacts.filter(function(contact) {
+        return getContactName(contact)
+            .toLowerCase()
+            .includes(searchText.toLowerCase());
+    });
+
+    if (!filtered.length) {
+        container.innerHTML =
+            '<p class="empty">No matching saved contacts found.</p>';
+        updateSelectedCount();
+        return;
+    }
+
+    filtered.forEach(function(contact) {
+        const label = document.createElement("label");
+        label.className = "contact";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = getContactId(contact);
+
+        const name = document.createElement("span");
+        name.textContent = getContactName(contact);
+
+        checkbox.addEventListener("change", updateSelectedCount);
+
+        label.appendChild(checkbox);
+        label.appendChild(name);
+
+        container.appendChild(label);
+    });
+
+    updateSelectedCount();
+}
+
+function displayDrafts() {
+    const container = document.getElementById("draftsList");
+    const drafts = getStorage(DRAFTS_KEY, []);
+
+    container.innerHTML = "";
+
+    if (!drafts.length) {
+        container.innerHTML =
+            '<p class="empty">You have no broadcast drafts yet.</p>';
+        return;
+    }
+
+    drafts.forEach(function(draft, index) {
+        const item = document.createElement("div");
+        item.className = "draft";
+
+        const title = document.createElement("strong");
+        title.textContent = "Broadcast Draft " + (index + 1);
+
+        const message = document.createElement("p");
+        message.textContent = draft.message;
+
+        const recipients = document.createElement("p");
+        recipients.textContent =
+            "Recipients: " + draft.recipients.length;
+
+        const date = document.createElement("small");
+        date.textContent =
+            "Saved: " + new Date(draft.createdAt).toLocaleString();
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "delete";
+        deleteBtn.textContent = "Delete Draft";
+
+        deleteBtn.addEventListener("click", function() {
+            if (!confirm("Delete this broadcast draft?")) {
+                return;
+            }
+
+            const updated = getStorage(DRAFTS_KEY, []);
+            updated.splice(index, 1);
+
+            saveStorage(DRAFTS_KEY, updated);
+            displayDrafts();
+        });
+
+        item.appendChild(title);
+        item.appendChild(message);
+        item.appendChild(recipients);
+        item.appendChild(date);
+        item.appendChild(document.createElement("br"));
+        item.appendChild(deleteBtn);
+
+        container.appendChild(item);
+    });
+}
+
+document.getElementById("contactSearch")
+.addEventListener("input", function() {
+    displayContacts(this.value);
+});
+
+document.getElementById("broadcastMessage")
+.addEventListener("input", function() {
+    document.getElementById("messageCount").textContent =
+        this.value.length + " / 5000 characters";
+});
+
+document.getElementById("saveBroadcastBtn")
+.addEventListener("click", function() {
+    const message = document.getElementById("broadcastMessage").value.trim();
+
+    const recipients = Array.from(
+        document.querySelectorAll("#contactsList input:checked")
+    ).map(function(checkbox) {
+        return checkbox.value;
+    });
+
+    if (!recipients.length) {
+        alert("Please select at least one contact.");
+        return;
+    }
+
+    if (!message) {
+        alert("Please write your broadcast message.");
+        return;
+    }
+
+    const drafts = getStorage(DRAFTS_KEY, []);
+
+    drafts.push({
+        id: Date.now().toString(),
+        message: message,
+        recipients: recipients,
+        createdAt: new Date().toISOString()
+    });
+
+    saveStorage(DRAFTS_KEY, drafts);
+
+    document.getElementById("broadcastMessage").value = "";
+    document.getElementById("messageCount").textContent = "0 / 5000 characters";
+
+    displayContacts();
+    displayDrafts();
+
+    alert("Broadcast draft saved successfully!");
+});
+
+document.getElementById("backBtn")
+.addEventListener("click", function() {
+    window.location.href = "home.html";
+});
+
+displayContacts();
+displayDrafts();
+</script></body>
+</html>

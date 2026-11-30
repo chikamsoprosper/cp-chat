@@ -3,20 +3,61 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Voice Call - CP Chat</title>
+<title>Voice Call - Chatora</title>
 <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
+
 <div class="call-page">
-    <img src="images/cp-logo.jpeg" class="call-photo">
-    <h2 id="callerName">Alex Johnson</h2>
-    <p>Calling...</p>
+
+    <img
+        src="images/chatora-logo.jpeg"
+        class="call-photo"
+        id="callerPhoto"
+        alt="Contact profile picture"
+    >
+
+    <h2 id="callerName">Contact</h2>
+
+    <p id="callStatus">Connecting...</p>
+
     <div class="call-buttons">
-        <button class="call-btn">🎤</button>
-        <button class="end-btn" id="endCallBtn">📞</button>
-        <button class="call-btn">🔊</button>
+
+        <button class="call-btn" id="muteBtn" type="button">
+            🎤
+        </button>
+
+        <button class="end-btn" id="endCallBtn" type="button">
+            📞
+        </button>
+
+        <button class="call-btn" id="speakerBtn" type="button">
+            🔊
+        </button>
+
     </div>
+
 </div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+
+const callerName = params.get("name");
+const callerPhoto = params.get("photo");
+
+if (callerName) {
+    document.getElementById("callerName").textContent =
+        callerName;
+}
+
+if (callerPhoto) {
+    document.getElementById("callerPhoto").src =
+        callerPhoto;
+}
+</script>
+
 <script src="script.js"></script>
+
 </body>
 </html>

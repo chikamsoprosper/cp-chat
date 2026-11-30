@@ -1,0 +1,687 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advertise | Chatora</title>
+<style>
+:root {
+ --green:#075e54;--light:#128c7e;--bg:#080d10;
+ --panel:#11191e;--panel2:#182329;--text:#f5f7f8;
+ --muted:#aab5ba;--border:#29343a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+header{background:#121a1f;border-bottom:1px solid var(--border);padding:16px;display:flex;gap:15px;align-items:center;position:sticky;top:0;z-index:5}
+header button{background:none;border:0;color:white;font-size:26px}
+header h2{margin:0;font-size:21px}
+main{max-width:850px;margin:auto;padding:16px}
+.page{display:none}.page.active{display:block}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:17px;margin-bottom:16px}
+h1,h2,h3,h4{margin-top:0}
+p{line-height:1.5}
+.muted{color:var(--muted);font-size:14px}
+.primary{background:var(--green);color:white;border:0;padding:13px 18px;border-radius:25px;font-weight:bold}
+.secondary{background:var(--panel2);color:white;border:1px solid var(--border);padding:11px 15px;border-radius:9px}
+.danger{background:#762c2c;color:white;border:0;padding:10px;border-radius:8px}
+.full{width:100%}
+input,textarea,select{width:100%;padding:13px;margin:7px 0 15px;background:#0c1418;color:white;border:1px solid var(--border);border-radius:9px}
+textarea{min-height:95px}
+label{display:block;font-size:14px}
+.hero{text-align:center;padding:25px 5px}
+.ad-example{max-width:560px;margin:20px auto;border:1px solid #38434a;border-radius:17px;overflow:hidden;background:#10181d}
+.ad-profile{padding:14px;display:flex;align-items:center;gap:12px}
+.avatar{width:45px;height:45px;border-radius:50%;object-fit:cover;background:#263b3a}
+.ad-media{min-height:180px;background:#050809;display:grid;place-items:center;overflow:hidden}
+.ad-media img,.ad-media video{width:100%;max-height:380px;object-fit:contain}
+.ad-footer{padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.steps{display:flex;gap:6px;margin-bottom:20px}
+.step{height:5px;flex:1;border-radius:10px;background:#344047}
+.step.done{background:var(--light)}
+.choice,.payment-method{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid var(--border);border-radius:10px;margin:9px 0;background:#10191e}
+.choice input,.payment-method input{width:auto;margin:0}
+.media-preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin:12px 0}
+.media-item{position:relative;min-width:0}
+.media-item img,.media-item video{width:100%;height:120px;object-fit:cover;border-radius:9px;background:#000}
+.media-item button{position:absolute;top:5px;right:5px;border:0;border-radius:50%;background:#a22;color:white;width:28px;height:28px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:0}
+.campaign{padding:14px;border:1px solid var(--border);border-radius:10px;margin:12px 0;background:#10191e}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#263a32;color:#8be0ae;font-size:12px}
+.summary-line{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.notice{background:#1b302c;border:1px solid #315b50;border-radius:10px;padding:12px;font-size:13px;color:#c5eee0;margin:12px 0}
+.empty{text-align:center;color:var(--muted);padding:22px 5px}
+.hidden{display:none!important}
+.tabs{display:flex;gap:7px;overflow-x:auto;margin-bottom:15px}
+.tabs button{white-space:nowrap}
+.tabs button.selected{background:var(--green)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style>
+</head>
+<body><header>
+ <button id="backButton" aria-label="Back">←</button>
+ <h2>Advertise</h2>
+</header><main><section id="homePage" class="page active">
+ <div class="hero">
+  <h1>Create your advertisement</h1>
+  <p class="muted">Introduce your products, services and business to more people.</p>
+ </div> <div class="card">
+  <h3>Create your first ad</h3>
+  <p class="muted">Start reaching new customers with the Chatora advert creator.</p>  <div class="ad-example">
+   <div class="ad-profile">
+    <img class="avatar profileAvatar" src="images/chatora-logo.jpeg" alt="Chatora profile">
+    <div>
+     <strong class="profileName">Chatora User</strong><br>
+     <span class="muted">Sponsored · Public</span>
+    </div>
+   </div>
+   <div class="ad-media" id="homeAdMedia">
+    <img id="homeProfileMedia" src="images/chatora-logo.jpeg" alt="Your Chatora profile picture">
+   </div>
+   <div class="ad-footer">
+    <div>
+     <small>CHATORA</small><br>
+     <strong class="profileName">Chatora User</strong>
+    </div>
+    <button class="secondary" type="button">View advert</button>
+   </div>
+  </div><button class="primary full" id="startAdButton">Get started</button>
+<button class="secondary full" id="otherMediaButton" style="margin-top:10px">Choose other media</button>
+
+ </div> <div class="card">
+  <h3>My advertisements</h3>
+  <div class="tabs">
+   <button class="secondary selected" data-filter="all">All</button>
+   <button class="secondary" data-filter="draft">Drafts</button>
+   <button class="secondary" data-filter="pending">Pending</button>
+   <button class="secondary" data-filter="active">Active</button>
+   <button class="secondary" data-filter="paused">Paused</button>
+   <button class="secondary" data-filter="completed">Completed</button>
+  </div>
+  <div id="campaignList"></div>
+ </div> <div class="card">
+  <h3>Payments</h3>
+  <button class="secondary full" id="paymentsButton">View payment history</button>
+ </div>
+</section><section id="creatorPage" class="page">
+ <div class="card">
+  <h2 id="creatorHeading">Create an advertisement</h2>
+  <p class="muted" id="stepDescription"></p>
+  <div class="steps">
+   <div class="step done"></div><div class="step"></div><div class="step"></div><div class="step"></div><div class="step"></div>
+  </div>  <div class="creator-step" data-step="0">
+   <h3>Choose your media</h3>
+   <p class="muted">Your Chatora profile picture is selected by default. You can keep it or replace it.</p>   <div class="ad-example">
+    <div class="ad-profile">
+     <img class="avatar profileAvatar" src="images/chatora-logo.jpeg" alt="Profile">
+     <strong class="profileName">Chatora User</strong>
+    </div>
+    <div class="ad-media" id="selectedPreview">
+     <img id="defaultProfilePreview" src="images/chatora-logo.jpeg" alt="Your profile picture">
+    </div>
+   </div><button class="secondary full" id="useProfileButton">Use my Chatora profile picture</button>
+
+<label for="mediaFiles" style="margin-top:15px">Replace with a photo or video</label>
+<input type="file" id="mediaFiles" accept="image/*,video/*">
+
+   <div class="media-preview" id="mediaPreview"></div>
+  </div>  <div class="creator-step hidden" data-step="1">
+   <h3>Advert details</h3>
+   <label for="businessName">Advertiser or business name</label>
+   <input id="businessName" placeholder="Enter your business or display name">
+   <label for="adHeadline">Headline</label>
+   <input id="adHeadline" placeholder="Enter an attractive headline">
+   <label for="adDescription">Description</label>
+   <textarea id="adDescription" placeholder="Describe your products or services"></textarea>
+   <label for="callAction">Action button</label>
+   <select id="callAction">
+    <option value="View profile">View profile</option>
+    <option value="Contact us">Contact us</option>
+    <option value="Shop now">Shop now</option>
+    <option value="Learn more">Learn more</option>
+   </select>
+   <label for="contactNumber">Contact number (optional)</label>
+   <input id="contactNumber" type="tel" placeholder="Enter contact number">
+   <label for="websiteLink">Website link (optional)</label>
+   <input id="websiteLink" type="url" placeholder="https://example.com">
+  </div>  <div class="creator-step hidden" data-step="2">
+   <h3>Choose your audience</h3>
+   <label for="audienceLocation">Location</label>
+   <input id="audienceLocation" placeholder="e.g. Lagos, Nigeria">
+   <label for="audienceAge">Minimum age</label>
+   <select id="audienceAge">
+    <option value="18">18+</option><option value="21">21+</option><option value="25">25+</option>
+   </select>
+   <label for="audienceGender">Gender</label>
+   <select id="audienceGender">
+    <option value="all">All</option><option value="male">Male</option><option value="female">Female</option>
+   </select>
+   <label for="audienceInterests">Interests</label>
+   <input id="audienceInterests" placeholder="e.g. Fashion, footwear, technology">
+   <p class="muted">Actual audience targeting requires a connected advertising service.</p>
+  </div>  <div class="creator-step hidden" data-step="3">
+   <h3>Budget and duration</h3>
+   <label for="dailyBudget">Daily budget (₦)</label>
+   <input id="dailyBudget" type="number" min="100" placeholder="Enter daily budget">
+   <label for="duration">Campaign duration</label>
+   <select id="duration">
+    <option value="1">1 day</option><option value="3">3 days</option>
+    <option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option>
+   </select>
+   <div class="summary-line"><span>Daily budget</span><strong id="dailyDisplay">₦0</strong></div>
+   <div class="summary-line"><span>Duration</span><strong id="durationDisplay">1 day</strong></div>
+   <div class="summary-line"><span>Total budget</span><strong id="totalDisplay">₦0</strong></div>
+  </div>  <div class="creator-step hidden" data-step="4">
+   <h3>Review your advertisement</h3>
+   <div class="ad-example">
+    <div class="ad-profile">
+     <img class="avatar profileAvatar" src="images/cp-logo.jpeg" alt="Profile">
+     <strong id="reviewBusiness">Your name</strong>
+    </div>
+    <div class="ad-media" id="reviewMedia"></div>
+    <div style="padding:15px">
+     <h3 id="reviewHeadline"></h3>
+     <p id="reviewDescription"></p>
+    </div>
+    <div class="ad-footer">
+     <span id="reviewContact"></span>
+     <button class="secondary" id="reviewAction" type="button">View profile</button>
+    </div>
+   </div>
+   <div class="summary-line"><span>Location</span><strong id="reviewLocation"></strong></div>
+   <div class="summary-line"><span>Daily budget</span><strong id="reviewBudget"></strong></div>
+   <div class="summary-line"><span>Duration</span><strong id="reviewDuration"></strong></div>
+   <div class="summary-line"><span>Total</span><strong id="reviewTotal"></strong></div>
+   <div class="notice">Your advert will only be published after backend approval and verified payment.</div>
+  </div>  <div class="row">
+   <button class="secondary" id="previousStep">Back</button>
+   <button class="primary" id="nextStep">Continue</button>
+  </div>
+  <button class="secondary full" id="saveDraft" style="margin-top:12px">Save as draft</button>
+  <button class="secondary full" id="cancelCreator" style="margin-top:8px">Cancel</button>
+ </div>
+</section><section id="paymentPage" class="page">
+ <div class="card">
+  <h2>Advertising payment</h2>
+  <div class="summary-line"><span>Advertising budget</span><strong id="paymentBudget"></strong></div>
+  <div class="summary-line"><span>Additional fees</span><strong>Calculated at checkout</strong></div>
+  <div class="summary-line"><span>Total</span><strong id="paymentTotal"></strong></div>
+ </div>
+ <div class="card">
+  <h3>Select payment method</h3>
+  <label class="payment-method"><input type="radio" name="paymentMethod" value="card" checked> Debit or credit card</label>
+  <label class="payment-method"><input type="radio" name="paymentMethod" value="bank_transfer"> Bank transfer</label>
+  <label class="payment-method"><input type="radio" name="paymentMethod" value="ussd"> USSD</label>
+  <label class="payment-method"><input type="radio" name="paymentMethod" value="other"> Other supported methods</label>
+  <div class="notice">Payment will be handled by a secure payment provider. Chatora will not store your card PIN or banking password.</div>
+  <button class="primary full" id="payButton">Continue to secure payment</button>
+  <p id="paymentMessage" class="muted" aria-live="polite"></p>
+ </div>
+</section><section id="historyPage" class="page">
+ <div class="card">
+  <h2>Payment history</h2>
+  <div id="paymentHistory"></div>
+ </div>
+</section><section id="detailsPage" class="page">
+ <div class="card">
+  <h2 id="detailsTitle">Advertisement</h2>
+  <div id="detailsContent"></div>
+  <div id="detailsActions" class="row"></div>
+  <button class="secondary full" id="detailsBack" style="margin-top:12px">Back to advertisements</button>
+ </div>
+</section></main>
+<footer>Chatora Advertise</footer><script>
+(function(){
+"use strict";
+
+/* BACKEND SETTINGS */
+const API_BASE_URL="https://cp-chat.onrender.com";
+const API={
+ campaigns:"/api/ads",
+ upload:"/api/ads/upload",
+ payment:"/api/ads/payments/initialize"
+};
+
+/* Keep true until the backend endpoints are implemented. */
+const DEMO_MODE=true;
+
+const $=id=>document.getElementById(id);
+const KEYS={
+ drafts:"ChatoraAdDrafts",
+ campaigns:"ChatoraAdCampaigns",
+ payments:"ChatoraAdPayments"
+};
+
+function read(key){
+ try{
+  const data=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(e){return [];}
+}
+let drafts=read(KEYS.drafts);
+let campaigns=read(KEYS.campaigns);
+let payments=read(KEYS.payments);
+let selectedMedia=[];
+let currentId=null;
+let step=0;
+let filter="all";
+
+function save(){
+ localStorage.setItem(KEYS.drafts,JSON.stringify(drafts));
+ localStorage.setItem(KEYS.campaigns,JSON.stringify(campaigns));
+ localStorage.setItem(KEYS.payments,JSON.stringify(payments));
+}
+function id(){return "ad_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);}
+function money(n){return "₦"+Number(n||0).toLocaleString("en-NG");}
+function show(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(page).classList.add("active");
+ window.scrollTo(0,0);
+}
+function message(text){alert(text);}
+function token(){return localStorage.getItem("ChatoraToken")||"";}
+
+/* REAL CHATORA PROFILE */
+function loadProfile(){
+ const name=localStorage.getItem("profileName")||
+            localStorage.getItem("username")||"Chatora User";
+ const picture=localStorage.getItem("profileImage")||"images/chatora-logo.jpeg";
+
+ document.querySelectorAll(".profileName").forEach(el=>el.textContent=name);
+ document.querySelectorAll(".profileAvatar").forEach(el=>el.src=picture);
+ $("homeProfileMedia").src=picture;
+ $("defaultProfilePreview").src=picture;
+ $("businessName").value=name;
+ return {name,picture};
+}
+const profile=loadProfile();
+
+function goHome(){show("homePage");renderCampaigns();}
+$("backButton").addEventListener("click",()=>{
+ if($("homePage").classList.contains("active")){
+  location.href="home.html";
+ }else goHome();
+});
+
+/* CREATOR START */
+function resetForm(){
+ $("businessName").value=profile.name;
+ $("adHeadline").value="";
+ $("adDescription").value="";
+ $("callAction").value="View profile";
+ $("contactNumber").value="";
+ $("websiteLink").value="";
+ $("audienceLocation").value="";
+ $("audienceAge").value="18";
+ $("audienceGender").value="all";
+ $("audienceInterests").value="";
+ $("dailyBudget").value="";
+ $("duration").value="1";
+ $("mediaFiles").value="";
+ selectedMedia=[];
+ renderMedia();
+}
+function start(){
+ currentId=id();
+ resetForm();
+ selectedMedia=[{
+  type:"image",name:"Chatora profile picture",
+  url:profile.picture,file:null,defaultProfile:true
+ }];
+ renderMedia();
+ step=0;
+ renderStep();
+ show("creatorPage");
+}
+$("startAdButton").addEventListener("click",start);
+$("otherMediaButton").addEventListener("click",()=>{
+ start();
+ $("mediaFiles").click();
+});
+
+/* MEDIA */
+$("useProfileButton").addEventListener("click",()=>{
+ selectedMedia.forEach(m=>{
+  if(m.file&&m.url.startsWith("blob:"))URL.revokeObjectURL(m.url);
+ });
+ selectedMedia=[{
+  type:"image",name:"Chatora profile picture",
+  url:profile.picture,file:null,defaultProfile:true
+ }];
+ renderMedia();
+});
+
+$("mediaFiles").addEventListener("change",e=>{
+ const files=Array.from(e.target.files||[]);
+ files.forEach(file=>{
+  if(!file.type.startsWith("image/")&&!file.type.startsWith("video/"))return;
+  if(file.size>50*1024*1024){
+   message(file.name+" is larger than 50 MB.");
+   return;
+  }
+  selectedMedia.forEach(m=>{
+   if(m.defaultProfile&&m.url.startsWith("blob:"))URL.revokeObjectURL(m.url);
+  });
+  selectedMedia=selectedMedia.filter(m=>!m.defaultProfile);
+  selectedMedia.push({
+   type:file.type.startsWith("video/")?"video":"image",
+   name:file.name,url:URL.createObjectURL(file),file
+  });
+ });
+ renderMedia();
+ e.target.value="";
+});
+
+function renderMedia(){
+ const box=$("mediaPreview");
+ box.replaceChildren();
+ const preview=$("selectedPreview");
+ preview.replaceChildren();
+
+ selectedMedia.forEach((m,index)=>{
+  const wrapper=document.createElement("div");
+  wrapper.className="media-item";
+  const el=document.createElement(m.type==="video"?"video":"img");
+  el.src=m.url;
+  if(m.type==="video")el.controls=true;
+  else el.alt=m.name;
+  const remove=document.createElement("button");
+  remove.type="button";remove.textContent="×";
+  remove.addEventListener("click",()=>{
+   const removed=selectedMedia.splice(index,1)[0];
+   if(removed.file&&removed.url.startsWith("blob:"))URL.revokeObjectURL(removed.url);
+   renderMedia();
+  });
+  wrapper.append(el,remove);
+  box.appendChild(wrapper);
+ });
+
+ const first=selectedMedia[0];
+ if(first){
+  const el=document.createElement(first.type==="video"?"video":"img");
+  el.src=first.url;
+  if(first.type==="video")el.controls=true;
+  preview.appendChild(el);
+ }else{
+  preview.textContent="Choose a photo or video.";
+ }
+}
+
+/* FORM */
+function collect(){
+ const daily=Number($("dailyBudget").value||0);
+ const days=Number($("duration").value||1);
+ return {
+  id:currentId,
+  businessName:$("businessName").value.trim(),
+  headline:$("adHeadline").value.trim(),
+  description:$("adDescription").value.trim(),
+  callAction:$("callAction").value,
+  contactNumber:$("contactNumber").value.trim(),
+  websiteLink:$("websiteLink").value.trim(),
+  audience:{
+   location:$("audienceLocation").value.trim(),
+   age:$("audienceAge").value,
+   gender:$("audienceGender").value,
+   interests:$("audienceInterests").value.trim()
+  },
+  dailyBudget:daily,duration:days,totalBudget:daily*days,
+  media:selectedMedia.map(m=>({
+   type:m.type,name:m.name,url:m.url,
+   backendUrl:m.backendUrl||"",defaultProfile:!!m.defaultProfile
+  }))
+ };
+}
+function validate(){
+ if(step===0&&!selectedMedia.length)return "Choose your profile picture, a photo or a video.";
+ if(step===1){
+  if(!$("businessName").value.trim())return "Enter your advertiser or business name.";
+  if(!$("adHeadline").value.trim())return "Enter an advert headline.";
+  if(!$("adDescription").value.trim())return "Enter an advert description.";
+  const link=$("websiteLink").value.trim();
+  if(link&&!/^https?:\/\//i.test(link))return "Enter a valid website link.";
+ }
+ if(step===2&&!$("audienceLocation").value.trim())return "Enter your audience location.";
+ if(step===3){
+  const n=Number($("dailyBudget").value);
+  if(!Number.isFinite(n)||n<100)return "Enter a daily budget of at least ₦100.";
+  if(n>100000000)return "The daily budget is too high.";
+ }
+ return "";
+}
+function renderStep(){
+ document.querySelectorAll(".creator-step").forEach(el=>{
+  el.classList.toggle("hidden",Number(el.dataset.step)!==step);
+ });
+ document.querySelectorAll(".steps .step").forEach((el,i)=>{
+  el.classList.toggle("done",i<=step);
+ });
+ const names=["Choose your media","Advert details","Choose your audience","Budget and duration","Review your advertisement"];
+ $("stepDescription").textContent=names[step];
+ $("previousStep").disabled=step===0;
+ $("nextStep").textContent=step===4?"Continue to payment":"Continue";
+ $("creatorHeading").textContent=step===4?"Review your advert":"Create an advertisement";
+ updateBudget();
+ if(step===4)updateReview();
+}
+$("nextStep").addEventListener("click",()=>{
+ const error=validate();
+ if(error){message(error);return;}
+ if(step<4){step++;renderStep();return;}
+ const ad=collect();
+ saveDraft(ad);
+ showPayment(ad);
+});
+$("previousStep").addEventListener("click",()=>{
+ if(step>0){step--;renderStep();}
+});
+$("cancelCreator").addEventListener("click",()=>{
+ if(confirm("Cancel creating this advertisement?"))goHome();
+});
+
+/* BUDGET */
+function updateBudget(){
+ const daily=Number($("dailyBudget").value||0);
+ const days=Number($("duration").value||1);
+ $("dailyDisplay").textContent=money(daily);
+ $("durationDisplay").textContent=days+" day(s)";
+ $("totalDisplay").textContent=money(daily*days);
+}
+$("dailyBudget").addEventListener("input",updateBudget);
+$("duration").addEventListener("change",updateBudget);
+
+/* REVIEW */
+function updateReview(){
+ const ad=collect();
+ $("reviewBusiness").textContent=ad.businessName;
+ $("reviewHeadline").textContent=ad.headline;
+ $("reviewDescription").textContent=ad.description;
+ $("reviewContact").textContent=ad.contactNumber||"";
+ $("reviewAction").textContent=ad.callAction;
+ $("reviewLocation").textContent=ad.audience.location;
+ $("reviewBudget").textContent=money(ad.dailyBudget);
+ $("reviewDuration").textContent=ad.duration+" day(s)";
+ $("reviewTotal").textContent=money(ad.totalBudget);
+
+ const box=$("reviewMedia");
+ box.replaceChildren();
+ const m=selectedMedia[0];
+ if(m){
+  const el=document.createElement(m.type==="video"?"video":"img");
+  el.src=m.url;
+  if(m.type==="video")el.controls=true;
+  box.appendChild(el);
+ }
+}
+
+/* DRAFTS */
+function saveDraft(ad){
+ ad.status="draft";
+ ad.updatedAt=new Date().toISOString();
+ const index=drafts.findIndex(x=>x.id===ad.id);
+ if(index>=0)drafts[index]=ad;
+ else drafts.push(ad);
+ save();renderCampaigns();
+}
+$("saveDraft").addEventListener("click",()=>{
+ const ad=collect();
+ if(!ad.businessName||!ad.headline){
+  message("Enter at least your advertiser name and headline.");
+  return;
+ }
+ saveDraft(ad);
+ message("Your advert draft has been saved.");
+ goHome();
+});
+
+/* PAYMENT */
+function showPayment(ad){
+ $("paymentBudget").textContent=money(ad.totalBudget);
+ $("paymentTotal").textContent=money(ad.totalBudget)+" + applicable fees";
+ $("paymentMessage").textContent="";
+ show("paymentPage");
+}
+$("payButton").addEventListener("click",async()=>{
+ const ad=drafts.find(x=>x.id===currentId);
+ if(!ad){message("Save your advert first.");return;}
+ const method=document.querySelector('input[name="paymentMethod"]:checked').value;
+ $("payButton").disabled=true;
+ $("paymentMessage").textContent="Preparing payment...";
+ try{
+  if(DEMO_MODE){
+   payments.push({
+    id:id(),campaignId:ad.id,amount:ad.totalBudget,
+    method,status:"demo_pending",createdAt:new Date().toISOString()
+   });
+   save();
+   $("paymentMessage").textContent="Demo mode: no real payment was made.";
+   message("Advert saved. Real payment will work after backend integration.");
+   openHistory();
+  }else{
+   const response=await fetch(API_BASE_URL+API.payment,{
+    method:"POST",
+    headers:{
+     "Content-Type":"application/json",
+     ...(token()?{Authorization:"Bearer "+token()}:{})
+    },
+    body:JSON.stringify({campaignId:ad.id,paymentMethod:method})
+   });
+   const result=await response.json();
+   if(!response.ok)throw new Error(result.message||"Payment could not start.");
+   if(!result.paymentUrl||!/^https:\/\//i.test(result.paymentUrl))throw new Error("Secure checkout link is missing.");
+   location.href=result.paymentUrl;
+  }
+ }catch(e){$("paymentMessage").textContent=e.message;}
+ finally{$("payButton").disabled=false;}
+});
+
+/* CAMPAIGNS */
+function renderCampaigns(){
+ const box=$("campaignList");box.replaceChildren();
+ const all=[...drafts,...campaigns].filter(a=>filter==="all"||a.status===filter);
+ if(!all.length){
+  const p=document.createElement("p");p.className="empty";p.textContent="No advertisements here yet.";box.appendChild(p);return;
+ }
+ all.slice().reverse().forEach(ad=>{
+  const card=document.createElement("div");card.className="campaign";
+  const h=document.createElement("h3");h.textContent=ad.headline||"Untitled advert";
+  const name=document.createElement("p");name.textContent=ad.businessName||"Advertiser";
+  const badge=document.createElement("span");badge.className="badge";badge.textContent=ad.status||"draft";
+  const amount=document.createElement("p");amount.textContent="Budget: "+money(ad.totalBudget);
+  const view=document.createElement("button");view.className="secondary";view.textContent="View details";
+  view.addEventListener("click",()=>details(ad));
+  card.append(h,name,badge,amount,view);box.appendChild(card);
+ });
+}
+document.querySelectorAll("[data-filter]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  filter=button.dataset.filter;
+  document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("selected",b===button));
+  renderCampaigns();
+ });
+});
+
+/* DETAILS */
+function details(ad){
+ $("detailsTitle").textContent=ad.headline||"Advertisement";
+ const content=$("detailsContent");content.replaceChildren();
+ [
+  ["Advertiser",ad.businessName],["Description",ad.description],
+  ["Location",ad.audience?.location],["Daily budget",money(ad.dailyBudget)],
+  ["Duration",(ad.duration||1)+" days"],["Total",money(ad.totalBudget)],
+  ["Status",ad.status]
+ ].forEach(([a,b])=>{
+  const line=document.createElement("div");line.className="summary-line";
+  const x=document.createElement("span");x.textContent=a;
+  const y=document.createElement("strong");y.textContent=b||"Not available";
+  line.append(x,y);content.appendChild(line);
+ });
+ const actions=$("detailsActions");actions.replaceChildren();
+ if(ad.status==="draft"){
+  addButton(actions,"Edit draft",()=>edit(ad));
+  addButton(actions,"Continue to payment",()=>{currentId=ad.id;showPayment(ad);});
+ }
+ if(ad.status==="active")addButton(actions,"Pause",()=>changeStatus(ad,"paused"));
+ if(ad.status==="paused")addButton(actions,"Resume",()=>changeStatus(ad,"active"));
+ addButton(actions,"Delete",()=>removeCampaign(ad),"danger");
+ show("detailsPage");
+}
+function addButton(box,text,fn,kind){
+ const b=document.createElement("button");b.className=kind||"secondary";b.textContent=text;
+ b.addEventListener("click",fn);box.appendChild(b);
+}
+function edit(ad){
+ currentId=ad.id;
+ drafts=drafts.filter(x=>x.id!==ad.id);
+ $("businessName").value=ad.businessName||"";
+ $("adHeadline").value=ad.headline||"";
+ $("adDescription").value=ad.description||"";
+ $("callAction").value=ad.callAction||"View profile";
+ $("contactNumber").value=ad.contactNumber||"";
+ $("websiteLink").value=ad.websiteLink||"";
+ $("audienceLocation").value=ad.audience?.location||"";
+ $("audienceAge").value=ad.audience?.age||"18";
+ $("audienceGender").value=ad.audience?.gender||"all";
+ $("audienceInterests").value=ad.audience?.interests||"";
+ $("dailyBudget").value=ad.dailyBudget||"";
+ $("duration").value=String(ad.duration||1);
+ selectedMedia=(ad.media||[]).map(m=>({...m,file:null}));
+ renderMedia();step=0;renderStep();save();show("creatorPage");
+}
+function changeStatus(ad,status){
+ ad.status=status;save();renderCampaigns();details(ad);
+}
+function removeCampaign(ad){
+ if(!confirm("Delete this advert?"))return;
+ drafts=drafts.filter(x=>x.id!==ad.id);
+ campaigns=campaigns.filter(x=>x.id!==ad.id);
+ save();renderCampaigns();goHome();
+}
+$("detailsBack").addEventListener("click",goHome);
+
+/* PAYMENT HISTORY */
+function openHistory(){
+ const box=$("paymentHistory");box.replaceChildren();
+ if(!payments.length){
+  const p=document.createElement("p");p.className="empty";p.textContent="No payment records yet.";box.appendChild(p);
+ }else{
+  payments.slice().reverse().forEach(p=>{
+   const card=document.createElement("div");card.className="campaign";
+   const h=document.createElement("h3");h.textContent=money(p.amount);
+   const method=document.createElement("p");method.textContent="Method: "+p.method;
+   const status=document.createElement("p");status.textContent="Status: "+p.status;
+   const date=document.createElement("p");date.className="muted";date.textContent=new Date(p.createdAt).toLocaleString();
+   card.append(h,method,status,date);box.appendChild(card);
+  });
+ }
+ show("historyPage");
+}
+$("paymentsButton").addEventListener("click",openHistory);
+
+/* INITIAL DISPLAY */
+renderCampaigns();
+updateBudget();
+})();
+</script></body>
+</html>

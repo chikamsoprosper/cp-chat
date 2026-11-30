@@ -2,28 +2,120 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Notifications - CP Chat</title>
-<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notifications - Chatora</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111b21;color:#f5f5f5;font-family:Arial,sans-serif}
+header{padding:20px;display:flex;align-items:center;gap:18px;background:#075e54}
+header a{color:white;text-decoration:none;font-size:25px}
+header h2{font-size:20px;margin:0}
+.section{padding:18px 17px 8px;color:#25a895;font-size:13px;font-weight:bold}
+.setting{display:flex;align-items:center;justify-content:space-between;padding:17px;border-bottom:1px solid #26343b;gap:15px}
+.setting h3{font-size:15px;margin:0 0 5px}
+.setting p{font-size:12px;color:#aebac1;margin:0;line-height:1.4}
+.switch{position:relative;width:46px;height:25px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#52616a;border-radius:30px;cursor:pointer;transition:.2s}
+.slider:before{content:"";position:absolute;width:19px;height:19px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s}
+.switch input:checked+.slider{background:#20a58c}
+.switch input:checked+.slider:before{transform:translateX(21px)}
+footer{padding:20px;color:#829198;text-align:center;font-size:12px}
+</style>
 </head>
 <body>
-<div class="settings-page">
-    <div class="settings-header">
-        <button id="backNotifications">←</button>
-        <h2>Notifications</h2>
-    </div>
-    <div class="settings-list">
-        <div class="setting-item">
-            Message Notifications: ON
-        </div>
-        <div class="setting-item">
-            Group Notifications: ON
-        </div>
-        <div class="setting-item">
-            Call Notifications: ON
-        </div>
-    </div>
+
+<header>
+<a href="settings.html">←</a>
+<h2>Notifications</h2>
+</header>
+
+<div class="section">MESSAGE NOTIFICATIONS</div>
+
+<div class="setting">
+<div><h3>Message notifications</h3><p>Receive alerts for new private messages.</p></div>
+<label class="switch"><input type="checkbox" data-setting="messageNotifications"><span class="slider"></span></label>
 </div>
-<script src="script.js"></script>
+
+<div class="setting">
+<div><h3>Notification sound</h3><p>Play a sound when a message arrives.</p></div>
+<label class="switch"><input type="checkbox" data-setting="messageSound"><span class="slider"></span></label>
+</div>
+
+<div class="setting">
+<div><h3>Message preview</h3><p>Show message text in notification alerts.</p></div>
+<label class="switch"><input type="checkbox" data-setting="messagePreview"><span class="slider"></span></label>
+</div>
+
+<div class="section">GROUP NOTIFICATIONS</div>
+
+<div class="setting">
+<div><h3>Group notifications</h3><p>Receive alerts for group messages.</p></div>
+<label class="switch"><input type="checkbox" data-setting="groupNotifications"><span class="slider"></span></label>
+</div>
+
+<div class="setting">
+<div><h3>Group notification sound</h3><p>Play a sound for group messages.</p></div>
+<label class="switch"><input type="checkbox" data-setting="groupSound"><span class="slider"></span></label>
+</div>
+
+<div class="section">CALL NOTIFICATIONS</div>
+
+<div class="setting">
+<div><h3>Call notifications</h3><p>Receive alerts for incoming calls.</p></div>
+<label class="switch"><input type="checkbox" data-setting="callNotifications"><span class="slider"></span></label>
+</div>
+
+<div class="setting">
+<div><h3>Call vibration</h3><p>Vibrate when a call notification arrives, where supported.</p></div>
+<label class="switch"><input type="checkbox" data-setting="callVibration"><span class="slider"></span></label>
+</div>
+
+<div class="section">OTHER</div>
+
+<div class="setting">
+<div><h3>Vibration</h3><p>Allow vibration for supported notifications.</p></div>
+<label class="switch"><input type="checkbox" data-setting="notificationVibration"><span class="slider"></span></label>
+</div>
+
+<footer>Chatora notification preferences</footer>
+
+<script>
+(function(){
+const KEY="ChatoraNotificationSettings";
+const defaults={
+messageNotifications:true,
+messageSound:true,
+messagePreview:true,
+groupNotifications:true,
+groupSound:true,
+callNotifications:true,
+callVibration:true,
+notificationVibration:true
+};
+
+let settings={...defaults};
+
+try{
+settings={...defaults,...JSON.parse(localStorage.getItem(KEY)||"{}")};
+}catch(e){}
+
+function save(){
+localStorage.setItem(KEY,JSON.stringify(settings));
+}
+
+document.querySelectorAll("[data-setting]").forEach(input=>{
+const key=input.dataset.setting;
+input.checked=!!settings[key];
+
+input.addEventListener("change",()=>{
+settings[key]=input.checked;
+save();
+});
+});
+
+save();
+})();
+</script>
 </body>
 </html>

@@ -1,86 +1,552 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CP Chat</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="home">
-    <div class="top-bar">
-        <h2>CP Chat</h2>
-		<!-- Camera Button -->
-<div class="chat-actions">
-<button id="cameraTopBtn" class="top-btn">📷</button>
-        <button id="profileBtn">👤</button>
-	<!-- More Options Button -->
-<button id="menuBtn" class="menu-btn">⋮</button>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chatora | Messages</title>
+<link rel="stylesheet" href="style.css"><style>
+.home{
+    min-height:100vh;
+    padding-bottom:85px;
+    background:var(--bg-color,#f5f7f8);
+    font-family:Arial,sans-serif;
+}
+
+.home .top-bar{
+    position:sticky;
+    top:0;
+    z-index:100;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 16px;
+    background:#075e54;
+    color:white;
+}
+
+.home-brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.home-brand img{
+    width:38px;
+    height:38px;
+    object-fit:cover;
+    border-radius:50%;
+}
+
+.home-brand h2{
+    margin:0;
+    font-size:21px;
+}
+
+.home-top-actions{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.home-top-actions button{
+    border:none;
+    background:transparent;
+    color:white;
+    font-size:23px;
+    cursor:pointer;
+}
+
+.more-menu{
+    display:none;
+    position:absolute;
+    top:60px;
+    right:10px;
+    width:235px;
+    max-height:75vh;
+    overflow-y:auto;
+    background:white;
+    color:#222;
+    border-radius:10px;
+    box-shadow:0 5px 20px rgba(0,0,0,.2);
+}
+
+.more-menu.show{
+    display:block;
+}
+
+.menu-item{
+    padding:13px 16px;
+    border-bottom:1px solid #eee;
+    cursor:pointer;
+}
+
+.menu-item:hover{
+    background:#f2f2f2;
+}
+
+.home-search{
+    display:none;
+    padding:12px 15px;
+    background:white;
+}
+
+.home-search.show{
+    display:flex;
+    gap:8px;
+}
+
+.home-search input{
+    flex:1;
+    padding:12px;
+    border:1px solid #ddd;
+    border-radius:25px;
+    outline:none;
+}
+
+.home-search button{
+    border:none;
+    background:none;
+    font-size:20px;
+    cursor:pointer;
+}
+
+.chat-filters{
+    display:flex;
+    gap:9px;
+    padding:13px;
+    overflow-x:auto;
+    background:var(--bg-color,#fff);
+}
+
+.filter-btn{
+    flex-shrink:0;
+    border:1px solid #ddd;
+    border-radius:20px;
+    padding:8px 15px;
+    background:transparent;
+    cursor:pointer;
+}
+
+.filter-btn.active{
+    background:#d9fdd3;
+    border-color:#075e54;
+    color:#075e54;
+}
+
+.ai-floating-btn{
+    position:fixed;
+    right:20px;
+    bottom:165px;
+    width:65px;
+    height:65px;
+    padding:0;
+    border:none;
+    border-radius:50%;
+    background:transparent;
+    cursor:pointer;
+    z-index:50;
+    box-shadow:0 4px 12px rgba(0,0,0,.2);
+}
+
+.ai-floating-btn img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    border-radius:50%;
+}
+
+.chat-section-title{
+    padding:12px 16px;
+    color:#777;
+    font-size:13px;
+}
+
+#chatList{
+    min-height:200px;
+}
+
+#chatLoading,
+#emptyChats{
+    text-align:center;
+    padding:35px 20px;
+    color:#777;
+}
+
+.empty-icon{
+    font-size:45px;
+    margin-bottom:10px;
+}
+
+.empty-action{
+    margin-top:15px;
+    padding:12px 20px;
+    border:none;
+    border-radius:25px;
+    background:#075e54;
+    color:white;
+    cursor:pointer;
+}
+
+/* MAIN PLUS BUTTON */
+.new-chat-btn{
+    position:fixed;
+    right:20px;
+    bottom:90px;
+    width:58px;
+    height:58px;
+    border:none;
+    border-radius:50%;
+    background:#075e54;
+    color:white;
+    font-size:38px;
+    font-weight:normal;
+    cursor:pointer;
+    box-shadow:0 4px 12px rgba(0,0,0,.2);
+    z-index:50;
+}
+
+.bottom-nav{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    z-index:90;
+    display:flex;
+    justify-content:space-around;
+    padding:10px 3px;
+    background:white;
+    border-top:1px solid #ddd;
+}
+
+.nav-item{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+    border:none;
+    background:transparent;
+    color:#666;
+    font-size:11px;
+    cursor:pointer;
+}
+
+.nav-item span:first-child{
+    font-size:21px;
+}
+
+.nav-item.active{
+    color:#075e54;
+    font-weight:bold;
+}
+
+.chat-context-menu{
+    display:none;
+    position:fixed;
+    z-index:200;
+    width:190px;
+    background:white;
+    border-radius:10px;
+    box-shadow:0 5px 20px rgba(0,0,0,.2);
+    overflow:hidden;
+}
+
+.chat-context-menu.show{
+    display:block;
+}
+
+.chat-context-menu button{
+    display:block;
+    width:100%;
+    padding:13px;
+    text-align:left;
+    border:none;
+    background:white;
+    cursor:pointer;
+}
+
+.chat-context-menu button:hover{
+    background:#eee;
+}
+
+body.dark-mode .home .ai-card,
+body.dark-mode .home .bottom-nav,
+body.dark-mode .home .chat-context-menu,
+body.dark-mode .home .chat-context-menu button{
+    background:#202c33;
+    color:white;
+}
+
+body.dark-mode .menu-item{
+    background:#202c33;
+    color:white;
+    border-color:#39464e;
+}
+
+body.dark-mode .home-search{
+    background:#202c33;
+}
+
+body.dark-mode .filter-btn{
+    color:white;
+    border-color:#555;
+}
+</style></head><body><div class="home"><!-- HEADER -->
+<header class="top-bar">
+
+    <div class="home-brand">
+        <img src="images/cp-logo.jpeg" alt="Chatora Logo">
+        <h2>Chatora</h2>
     </div>
+
+    <div class="home-top-actions">
+
+        <button id="cameraTopBtn" title="Camera">📷</button>
+
+        <button id="searchToggleBtn" title="Search">🔍</button>
+
+        <button id="profileBtn" title="Profile">👤</button>
+
+        <button id="menuBtn" title="More options">⋮</button>
+
+    </div>
+
+    <!-- EXISTING HOME MENU -->
+    <div class="more-menu" id="moreMenu">
+
+        <div class="menu-item" id="newGroupBtn">👥 New Group</div>
+
+        <div class="menu-item" id="broadcastBtn">📢 New Broadcast</div>
+
+        <div class="menu-item" id="starredBtn">⭐ Starred Messages</div>
+
+        <div class="menu-item" id="linkedBtn">💻 Linked Devices</div>
+
+        <div class="menu-item" id="advertiseBtn">📣 Advertise</div>
+
+        <div class="menu-item" id="communityBtn">🌍 Communities</div>
+
+        <div class="menu-item" id="listsBtn">📋 Lists</div>
+
+        <div class="menu-item" id="settingsMenuBtn">⚙️ Settings</div>
+
+        <div class="menu-item" id="privacyBtn">🔒 Privacy</div>
+
+        <div class="menu-item" id="aboutBtn">ℹ️ About Chatora</div>
+
+        <div class="menu-item" id="logoutBtn">🚪 Log Out</div>
+
+    </div>
+
+</header>
+
+<!-- SEARCH -->
+<div class="home-search" id="searchBox">
+
+    <input
+        type="text"
+        id="chatSearch"
+        placeholder="Search conversations..."
+    >
+
+    <button id="clearSearchBtn" title="Clear search">✕</button>
+
 </div>
-<!-- Dropdown Menu -->
-<div id="moreMenu" class="more-menu">
-    <div class="menu-item" id="newGroupBtn">👥 New Group</div>
-    <div class="menu-item" id="broadcastBtn">📢 New Broadcast</div>
-    <div class="menu-item" id="starredBtn">⭐ Starred Messages</div>
-    <div class="menu-item" id="linkedBtn">📱 Linked Devices</div>
-    <div class="menu-item" id="settingsMenuBtn">⚙️ Settings</div>
-    <div class="menu-item" id="aboutBtn">ℹ️ About</div>
-    <div class="menu-item" id="logoutBtn">🚪 Logout</div>
+
+<!-- CHAT FILTERS -->
+<div class="chat-filters" id="chatFilters">
+
+    <button class="filter-btn active" data-filter="all">All</button>
+
+    <button class="filter-btn" data-filter="unread">Unread</button>
+
+    <button class="filter-btn" data-filter="groups">Groups</button>
+
+    <button class="filter-btn" data-filter="favorites">Favorites</button>
+
+    <button class="filter-btn" data-filter="archived">Archived</button>
+
 </div>
-    <div class="search-box">
-        <input type="text" placeholder="Search chats...">
-    </div>
-    <div class="chat-list">
-        <div class="chat-item" id="alexChat">
-            <img class="avatar-img"
-			src="users/alex.JPG"
-			alt="Alex">
-            <div class="chat-info">
-                <h3>Alex</h3>
-                <p class="status">
-    <span class="online-dot"></span>
-    Online
-</p>
-            </div>
-            <div class="chat-meta">
-    <span>10:45 AM</span>
-    <span class="unread-count">1</span>
+
+<!-- CHATORA AI -->
+<button
+    class="ai-floating-btn"
+    id="openAIButton"
+    title="Open Chatora AI"
+    onclick="window.location.href='chatora-ai.html'"
+>
+    <img src="images/chatora-ai-logo.jpeg" alt="Chatora AI">
+</button>
+
+<!-- CHAT LIST -->
+<div class="chat-section-title">
+    MESSAGES
 </div>
-        </div>
-        <div class="chat-item" id="johnChat">
-            <div class="avatar">J</div>
-            <div class="chat-info">
-                <h3>John</h3>
-                <p>See you tomorrow.</p>
-            </div>
-            <span>Yesterday</span>
-        </div>
-    </div>
-	<div class="bottom-nav">
-    <div class="nav-item active" id="chatBtn">
-        💬
-        <p>Chats</p>
-    </div>
-    <div class="nav-item" id="contactsNavBtn">
-        👥
-        <p>Contacts</p>
-    </div>
-    <div class="nav-item" id="callsNavBtn">
-        📞
-        <p>Calls</p>
-    </div>
-    <div class="nav-item" id="settingsNavBtn" onclick="window.location.href='settings.html'">
-        ⚙️
-        <p>Settings</p>
-    </div>
-	<div class="nav-item" id="updatesBtn">
-    📷 
-	<p>updates</p>
+
+<div id="chatLoading" style="display:none;">
+    Loading conversations...
 </div>
+
+<div id="chatList">
+    <!-- Real conversations load here -->
 </div>
+
+<!-- EMPTY CHAT STATE -->
+<div id="emptyChats">
+
+    <div class="empty-icon">💬</div>
+
+    <h3>Your conversations appear here</h3>
+
+    <p>Start chatting with someone on CP Chat.</p>
+
+    <button class="empty-action" id="startFirstChatBtn">
+        Start a conversation
+    </button>
+
 </div>
-<button id="newChatBtn" class="new-chat-btn">➕</button>
-<script src="script.js"></script>
-</body>
+
+<!-- CHAT CONTEXT MENU -->
+<div class="chat-context-menu" id="chatContextMenu">
+
+    <button id="pinChatAction">📌 Pin Chat</button>
+
+    <button id="favoriteChatAction">⭐ Add to Favorites</button>
+
+    <button id="archiveChatAction">📦 Archive Chat</button>
+
+    <button id="muteChatAction">🔕 Mute Chat</button>
+
+    <button id="markUnreadAction">✉️ Mark as Unread</button>
+
+    <button id="deleteChatAction">🗑️ Delete Chat</button>
+
+</div>
+
+<!-- MAIN PLUS BUTTON -->
+<button
+    class="new-chat-btn"
+    id="newChatBtn"
+    title="Select contact"
+>
+    +
+</button>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+
+    <button class="nav-item active" id="chatBtn">
+        <span>💬</span>
+        <span>Chats</span>
+    </button>
+
+    <button class="nav-item" id="updatesBtn">
+        <span>⭕</span>
+        <span>Updates</span>
+    </button>
+
+    <button class="nav-item" id="contactsNavBtn">
+        <span>👥</span>
+        <span>Communities</span>
+    </button>
+
+    <button class="nav-item" id="callsNavBtn">
+        <span>📞</span>
+        <span>Calls</span>
+    </button>
+
+    <button class="nav-item" id="settingsNavBtn">
+        <span>⚙️</span>
+        <span>Settings</span>
+    </button>
+
+</nav>
+
+</div><!-- SOCKET.IO --><script src="/socket.io/socket.io.js"></script><!-- MAIN JAVASCRIPT --><script src="script.js"></script><script>
+
+// =================================
+// MAIN PLUS BUTTON
+// Opens the Select Contact screen
+// =================================
+
+document.getElementById("newChatBtn").addEventListener("click", function(){
+    window.location.href = "contacts.html";
+});
+
+
+// =================================
+// THREE DOT MENU
+// =================================
+
+const menuButton = document.getElementById("menuBtn");
+const moreMenu = document.getElementById("moreMenu");
+
+menuButton.addEventListener("click", function(event){
+    event.stopPropagation();
+    moreMenu.classList.toggle("show");
+});
+
+document.addEventListener("click", function(event){
+    if(!moreMenu.contains(event.target) && event.target !== menuButton){
+        moreMenu.classList.remove("show");
+    }
+});
+
+
+// =================================
+// SEARCH
+// =================================
+
+document.getElementById("searchToggleBtn").addEventListener("click", function(){
+    document.getElementById("searchBox").classList.toggle("show");
+});
+
+document.getElementById("clearSearchBtn").addEventListener("click", function(){
+    document.getElementById("chatSearch").value = "";
+    document.getElementById("chatSearch").dispatchEvent(new Event("input"));
+});
+
+
+// =================================
+// BOTTOM NAVIGATION
+// =================================
+
+document.getElementById("chatBtn").addEventListener("click", function(){
+    window.location.href = "home.html";
+});
+
+document.getElementById("updatesBtn").addEventListener("click", function(){
+    window.location.href = "updates.html";
+});
+
+document.getElementById("contactsNavBtn").addEventListener("click", function(){
+    window.location.href = "communities.html";
+});
+
+document.getElementById("callsNavBtn").addEventListener("click", function(){
+    window.location.href = "calls.html";
+});
+
+document.getElementById("settingsNavBtn").addEventListener("click", function(){
+    window.location.href = "settings.html";
+});
+
+
+// =================================
+// PROFILE
+// =================================
+
+document.getElementById("profileBtn").addEventListener("click", function(){
+    window.location.href = "profile.html";
+});
+
+
+// =================================
+// START FIRST CHAT
+// =================================
+
+document.getElementById("startFirstChatBtn").addEventListener("click", function(){
+    window.location.href = "contacts.html";
+});
+
+
+</script></body>
 </html>

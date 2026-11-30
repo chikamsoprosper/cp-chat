@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Call - Chatora</title>
+<link rel="stylesheet" href="style.css"><style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d11;color:white;font-family:Arial,sans-serif}
+.page{max-width:700px;margin:auto;min-height:100vh}
+.header{display:flex;align-items:center;gap:15px;padding:18px}
+.back{background:none;border:0;color:white;font-size:27px;cursor:pointer}
+.search{flex:1;background:#20272c;border-radius:30px;padding:13px 16px}
+.search input{width:100%;background:none;border:0;outline:none;color:white;font-size:16px}
+.people-count{text-align:center;padding:25px 10px;border-bottom:1px solid #273039;color:#ddd}
+.actions{padding:8px 20px}
+.action{display:flex;align-items:center;gap:20px;padding:15px 0;cursor:pointer}
+.action-icon{width:60px;height:60px;background:#f4f4f4;color:#101820;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:27px}
+.action strong{font-size:17px;font-weight:500}
+.section{padding:18px 20px 5px;font-size:17px;color:#ddd}
+.user{display:flex;align-items:center;gap:15px;padding:15px 20px;border-bottom:1px solid #1b242b;cursor:pointer}
+.avatar{width:55px;height:55px;border-radius:50%;background:#263238;object-fit:cover}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:17px}
+.user-phone{font-size:13px;color:#9da8af;margin-top:5px}
+.select{width:25px;height:25px;border:2px solid #879198;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.select.active{background:#16a085;border-color:#16a085}
+.selected-bar{display:none;position:fixed;bottom:0;left:0;right:0;padding:15px;background:#182127;align-items:center;justify-content:space-between}
+.selected-bar button{border:0;border-radius:25px;padding:13px 24px;background:#16a085;color:white;font-size:15px}
+.modal-bg{display:none;position:fixed;inset:0;background:#000a;align-items:center;justify-content:center;padding:20px}
+.modal{background:#182127;padding:22px;border-radius:16px;width:100%;max-width:380px}
+.modal input{width:100%;padding:13px;background:#0b1116;color:white;border:1px solid #3b454c;border-radius:8px;margin:8px 0}
+.modal button{padding:12px 18px;border:0;border-radius:8px;margin-top:10px}
+</style></head><body>
+<div class="page"><header class="header">
+    <button class="back" onclick="history.back()">←</button>
+    <div class="search">
+        <input id="searchUsers" type="search" placeholder="Name, number, @username">
+    </div>
+</header><div class="people-count">Add up to 31 people</div><div class="actions">
+    <div class="action" id="newLink">
+        <div class="action-icon">🔗</div>
+        <strong>New call link</strong>
+    </div><div class="action" id="callNumber">
+    <div class="action-icon">⠿</div>
+    <strong>Call a number</strong>
+</div>
+
+<div class="action" id="newContact">
+    <div class="action-icon">👤＋</div>
+    <strong>New contact</strong>
+</div>
+
+<div class="action" id="scheduleCall">
+    <div class="action-icon">▦</div>
+    <strong>Schedule call</strong>
+</div>
+
+</div><div class="section">Frequently contacted</div><div id="userList">
+    <p style="padding:20px;color:#9da8af">Loading registered users...</p>
+</div></div><div class="selected-bar" id="selectedBar">
+    <span id="selectedCount">0 selected</span>
+    <button id="startCall">Start call</button>
+</div><div class="modal-bg" id="modalBg">
+    <div class="modal">
+        <h3 id="modalTitle"></h3>
+        <div id="modalContent"></div>
+        <button onclick="closeModal()" style="background:#303940;color:white">Close</button>
+    </div>
+</div><script>
+const API = location.hostname === "localhost" || location.hostname === "127.0.0.1"
+    ? "http://localhost:3000"
+    : "https://cp-chat.onrender.com";
+
+const token = localStorage.getItem("cpChatToken");
+let users = [];
+let selected = [];
+
+function escapeHTML(value) {
+    return String(value || "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    }[c]));
+}
+
+function openModal(title, html) {
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalContent").innerHTML = html;
+    document.getElementById("modalBg").style.display = "flex";
+}
+
+function closeModal() {
+    document.getElementById("modalBg").style.display = "none";
+}
+
+document.getElementById("newLink").onclick = () => {
+    openModal("New call link", `
+        <p>Call links are not connected to a calling service yet.</p>
+        <button onclick="alert('Call link creation will be added with the calling backend.')">Create link</button>
+    `);
+};
+
+document.getElementById("callNumber").onclick = () => {
+    openModal("Call a number", `
+        <input id="dialNumber" type="tel" placeholder="Enter phone number">
+        <button onclick="alert('Direct phone-number calling is not connected yet.')">Continue</button>
+    `);
+};
+
+document.getElementById("newContact").onclick = () => {
+    location.href = "addcontact.html";
+};
+
+document.getElementById("scheduleCall").onclick = () => {
+    openModal("Schedule call", `
+        <input type="text" id="scheduleName" placeholder="Call title">
+        <input type="datetime-local" id="scheduleDate">
+        <button onclick="saveSchedule()">Save schedule</button>
+    `);
+};
+
+function saveSchedule() {
+    const title = document.getElementById("scheduleName").value.trim();
+    const date = document.getElementById("scheduleDate").value;
+
+    if (!date) return alert("Choose a date and time.");
+
+    const schedules = JSON.parse(localStorage.getItem("cpChatSchedules") || "[]");
+    schedules.push({title, date});
+    localStorage.setItem("cpChatSchedules", JSON.stringify(schedules));
+
+    closeModal();
+    alert("Schedule saved on this device. Other users cannot see it yet.");
+}
+
+async function loadUsers() {
+    const list = document.getElementById("userList");
+
+    if (!token) {
+        list.innerHTML = '<p style="padding:20px">Please log in to see registered users.</p>';
+        return;
+    }
+
+    try {
+        const response = await fetch(API + "/users", {
+            headers: {"Authorization":"Bearer " + token}
+        });
+
+        if (!response.ok) throw new Error("Unable to load users.");
+
+        users = await response.json();
+        renderUsers(users);
+
+    } catch (error) {
+        list.innerHTML = '<p style="padding:20px;color:#ff9999">Could not load contacts. Please try again.</p>';
+    }
+}
+
+function renderUsers(data) {
+    const list = document.getElementById("userList");
+
+    if (!data.length) {
+        list.innerHTML = '<p style="padding:20px;color:#9da8af">No registered users found.</p>';
+        return;
+    }
+
+    list.innerHTML = data.map(user => {
+        const isSelected = selected.includes(user.id);
+
+        return `
+        <div class="user" data-id="${escapeHTML(user.id)}">
+            <img class="avatar" src="images/cp-logo.jpeg" alt="">
+            <div class="user-info">
+                <div class="user-name">${escapeHTML(user.name)}</div>
+                <div class="user-phone">${escapeHTML(user.phone || user.email || "")}</div>
+            </div>
+            <div class="select ${isSelected ? "active" : ""}">${isSelected ? "✓" : ""}</div>
+        </div>`;
+    }).join("");
+
+    list.querySelectorAll(".user").forEach(row => {
+        row.onclick = () => toggleUser(row.dataset.id);
+    });
+}
+
+function toggleUser(id) {
+    if (selected.includes(id)) {
+        selected = selected.filter(x => x !== id);
+    } else {
+        if (selected.length >= 31) return alert("You can select up to 31 people.");
+        selected.push(id);
+    }
+
+    document.getElementById("selectedBar").style.display =
+        selected.length ? "flex" : "none";
+
+    document.getElementById("selectedCount").textContent =
+        selected.length + " selected";
+
+    renderUsers(filteredUsers());
+}
+
+function filteredUsers() {
+    const term = document.getElementById("searchUsers").value.toLowerCase();
+
+    return users.filter(user =>
+        (user.name || "").toLowerCase().includes(term) ||
+        (user.phone || "").toLowerCase().includes(term) ||
+        (user.email || "").toLowerCase().includes(term)
+    );
+}
+
+document.getElementById("searchUsers").addEventListener("input", () => {
+    renderUsers(filteredUsers());
+});
+
+document.getElementById("startCall").onclick = () => {
+    if (!selected.length) return;
+
+    if (selected.length === 1) {
+        const user = users.find(u => u.id === selected[0]);
+        localStorage.setItem("chatUserId", user.id);
+        localStorage.setItem("chatName", user.name);
+        location.href = "voicecall.html";
+    } else {
+        alert("Group calling needs the calling backend. Your selected contacts are ready for that integration.");
+    }
+};
+
+loadUsers();
+</script></body>
+</html>

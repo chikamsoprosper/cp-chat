@@ -2,31 +2,262 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Privacy - CP Chat</title>
-<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy - Chatora</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111b21;color:#f5f5f5;font-family:Arial,sans-serif}
+header{padding:20px;display:flex;align-items:center;gap:18px;background:#075e54}
+header a{color:white;text-decoration:none;font-size:25px}
+header h2{font-size:20px;margin:0}
+.section{padding:18px 17px 8px;color:#25a895;font-size:13px;font-weight:bold}
+.setting{padding:16px 17px;border-bottom:1px solid #26343b;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+.setting h3{font-size:15px;margin:0 0 5px}
+.setting p{font-size:12px;color:#aebac1;margin:0;line-height:1.4}
+.setting select{background:#202c33;color:white;border:1px solid #52616a;padding:9px;border-radius:7px;max-width:145px}
+.switch{position:relative;width:46px;height:25px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#52616a;border-radius:30px;cursor:pointer}
+.slider:before{content:"";position:absolute;width:19px;height:19px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s}
+.switch input:checked+.slider{background:#20a58c}
+.switch input:checked+.slider:before{transform:translateX(21px)}
+.dialog{display:none;position:fixed;inset:0;background:#0009;align-items:center;justify-content:center;padding:20px}
+.dialog.show{display:flex}
+.dialog-box{background:#202c33;padding:20px;border-radius:12px;width:100%;max-width:400px}
+.dialog-box h3{margin-top:0}
+.dialog-box button{padding:10px 15px;border:0;border-radius:7px;background:#075e54;color:white;margin:8px 5px 0 0}
+.dialog-box button.secondary{background:#52616a}
+#blockedList{margin-top:12px}
+.blocked-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #52616a;gap:10px}
+.blocked-row button{background:#075e54;color:white;border:0;padding:8px;border-radius:6px}
+footer{text-align:center;color:#829198;font-size:12px;padding:20px}
+</style>
 </head>
 <body>
-<div class="settings-page">
-    <div class="settings-header">
-        <button id="backPrivacy">←</button>
-        <h2>Privacy</h2>
-    </div>
-    <div class="settings-list">
-        <div class="setting-item">
-            👁 Last Seen
-        </div>
-        <div class="setting-item">
-            📷 Profile Photo
-        </div>
-        <div class="setting-item">
-            ✔ Read Receipts
-        </div>
-        <div class="setting-item">
-            🚫 Blocked Contacts
-        </div>
-    </div>
+
+<header>
+<a href="settings.html">←</a>
+<h2>Privacy</h2>
+</header>
+
+<div class="section">WHO CAN SEE MY PERSONAL INFORMATION</div>
+
+<div class="setting">
+<div><h3>Last seen and online</h3><p>Control who can see when you were last active.</p></div>
+<select data-setting="lastSeen">
+<option>Everyone</option><option>My contacts</option><option>Nobody</option>
+</select>
 </div>
-<script src="script.js"></script>
+
+<div class="setting">
+<div><h3>Profile photo</h3><p>Choose who can see your profile picture.</p></div>
+<select data-setting="profilePhoto">
+<option>Everyone</option><option>My contacts</option><option>Nobody</option>
+</select>
+</div>
+
+<div class="setting">
+<div><h3>About</h3><p>Choose who can see your About information.</p></div>
+<select data-setting="about">
+<option>Everyone</option><option>My contacts</option><option>Nobody</option>
+</select>
+</div>
+
+<div class="setting" id="statusPrivacy">
+<div><h3>Status</h3><p id="statusSummary">My contacts</p></div>
+<span>›</span>
+</div>
+
+<div class="section">MESSAGING</div>
+
+<div class="setting">
+<div><h3>Read receipts</h3><p>Send and receive read receipts.</p></div>
+<label class="switch"><input type="checkbox" data-setting="readReceipts"><span class="slider"></span></label>
+</div>
+
+<div class="section">GROUPS AND CALLS</div>
+
+<div class="setting">
+<div><h3>Groups</h3><p>Choose who can add you to groups.</p></div>
+<select data-setting="groups">
+<option>Everyone</option><option>My contacts</option><option>My contacts except...</option>
+</select>
+</div>
+
+<div class="section">SECURITY</div>
+
+<div class="setting" id="blockedButton">
+<div><h3>Blocked contacts</h3><p>View and manage blocked contacts.</p></div>
+<span>›</span>
+</div>
+
+<div class="setting">
+<div><h3>App lock</h3><p>Remember: this preference does not lock the app yet.</p></div>
+<label class="switch"><input type="checkbox" data-setting="appLock"><span class="slider"></span></label>
+</div>
+
+<div class="setting">
+<div><h3>Fingerprint lock</h3><p>Biometric locking is not available in this version.</p></div>
+<label class="switch"><input type="checkbox" data-setting="fingerprintLock" disabled><span class="slider"></span></label>
+</div>
+
+<footer>CP Chat privacy preferences</footer>
+
+<div class="dialog" id="statusDialog">
+<div class="dialog-box">
+<h3>Status privacy</h3>
+<p>Who can see your status updates?</p>
+<select id="statusChoice" style="width:100%;padding:12px;background:#111b21;color:white;border:1px solid #52616a;border-radius:7px">
+<option>My contacts</option>
+<option>My contacts except...</option>
+<option>Only share with...</option>
+</select>
+<p id="statusNote">Your status will be visible to your contacts.</p>
+<button id="saveStatus">Save</button>
+<button class="secondary" data-close="statusDialog">Cancel</button>
+</div>
+</div>
+
+<div class="dialog" id="blockedDialog">
+<div class="dialog-box">
+<h3>Blocked contacts</h3>
+<div id="blockedList"></div>
+<button class="secondary" data-close="blockedDialog">Close</button>
+</div>
+</div>
+
+<script>
+(function(){
+const KEY="ChatoraPrivacySettings";
+const BLOCKED_KEY="ChatoraBlockedContacts";
+
+const defaults={
+lastSeen:"Everyone",
+profilePhoto:"Everyone",
+about:"Everyone",
+status:"My contacts",
+groups:"Everyone",
+readReceipts:true,
+appLock:false,
+fingerprintLock:false
+};
+
+let settings={...defaults};
+
+try{
+settings={...defaults,...JSON.parse(localStorage.getItem(KEY)||"{}")};
+}catch(e){}
+
+function save(){
+localStorage.setItem(KEY,JSON.stringify(settings));
+}
+
+document.querySelectorAll("[data-setting]").forEach(control=>{
+const key=control.dataset.setting;
+if(key==="fingerprintLock") return;
+
+if(control.type==="checkbox"){
+control.checked=!!settings[key];
+control.addEventListener("change",()=>{
+settings[key]=control.checked;
+save();
+});
+}else{
+control.value=settings[key];
+control.addEventListener("change",()=>{
+settings[key]=control.value;
+save();
+});
+}
+});
+
+const statusDialog=document.getElementById("statusDialog");
+const statusChoice=document.getElementById("statusChoice");
+const statusSummary=document.getElementById("statusSummary");
+
+function updateStatus(){
+statusSummary.textContent=settings.status;
+statusChoice.value=settings.status;
+}
+
+document.getElementById("statusPrivacy").onclick=()=>{
+updateStatus();
+statusDialog.classList.add("show");
+};
+
+statusChoice.onchange=()=>{
+const notes={
+"My contacts":"Your status will be visible to your contacts.",
+"My contacts except...":"You can exclude selected contacts in a future update.",
+"Only share with...":"You can select specific contacts in a future update."
+};
+document.getElementById("statusNote").textContent=notes[statusChoice.value];
+};
+
+document.getElementById("saveStatus").onclick=()=>{
+settings.status=statusChoice.value;
+save();
+updateStatus();
+statusDialog.classList.remove("show");
+};
+
+function getBlocked(){
+try{return JSON.parse(localStorage.getItem(BLOCKED_KEY)||"[]");}
+catch(e){return [];}
+}
+
+function renderBlocked(){
+const list=document.getElementById("blockedList");
+const contacts=getBlocked();
+list.innerHTML="";
+
+if(!contacts.length){
+list.textContent="You have no blocked contacts.";
+return;
+}
+
+contacts.forEach((contact,index)=>{
+const row=document.createElement("div");
+row.className="blocked-row";
+
+const name=document.createElement("span");
+name.textContent=contact.name || contact.phone || "Contact";
+
+const button=document.createElement("button");
+button.textContent="Unblock";
+button.onclick=()=>{
+const updated=getBlocked();
+updated.splice(index,1);
+localStorage.setItem(BLOCKED_KEY,JSON.stringify(updated));
+renderBlocked();
+};
+
+row.appendChild(name);
+row.appendChild(button);
+list.appendChild(row);
+});
+}
+
+document.getElementById("blockedButton").onclick=()=>{
+renderBlocked();
+document.getElementById("blockedDialog").classList.add("show");
+};
+
+document.querySelectorAll("[data-close]").forEach(button=>{
+button.onclick=()=>{
+document.getElementById(button.dataset.close).classList.remove("show");
+};
+});
+
+document.querySelectorAll(".dialog").forEach(dialog=>{
+dialog.addEventListener("click",event=>{
+if(event.target===dialog) dialog.classList.remove("show");
+});
+});
+
+updateStatus();
+save();
+})();
+</script>
 </body>
 </html>

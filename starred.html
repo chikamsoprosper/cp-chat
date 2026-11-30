@@ -1,0 +1,258 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chatora - Starred Messages</title><style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f0f2f5;
+    color: #222;
+}
+
+header {
+    background: #075e54;
+    color: white;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+header button {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+header h2 {
+    font-size: 19px;
+}
+
+.container {
+    max-width: 700px;
+    margin: 20px auto;
+    padding: 15px;
+}
+
+.panel {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+h3 {
+    color: #075e54;
+    margin-bottom: 12px;
+}
+
+.message {
+    background: #f7f7f7;
+    padding: 15px;
+    border-radius: 9px;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.message-content {
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.message img {
+    max-width: 100%;
+    max-height: 350px;
+    display: block;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.message small {
+    display: block;
+    color: #777;
+    margin-top: 10px;
+}
+
+button.action {
+    background: #075e54;
+    color: white;
+    border: none;
+    padding: 9px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 10px;
+    margin-right: 5px;
+}
+
+button.delete {
+    background: #c62828;
+    color: white;
+    border: none;
+    padding: 9px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.empty {
+    color: #777;
+    padding: 18px 0;
+    text-align: center;
+}
+
+.notice {
+    background: #fff4d6;
+    color: #684d00;
+    padding: 12px;
+    border-radius: 8px;
+    line-height: 1.5;
+    margin-top: 12px;
+}
+
+@media(max-width: 500px) {
+    .container {
+        margin: 5px auto;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+}
+</style></head><body><header>
+    <button id="backBtn" type="button">←</button>
+    <h2>⭐ Starred Messages</h2>
+</header><main class="container"><section class="panel">
+    <h3>Your Starred Messages</h3>
+    <div id="starredMessages"></div>
+
+    <div class="notice">
+        Messages appear here when they have been marked
+        as starred in your Chatora conversations.
+    </div>
+</section>
+
+</main><script>
+const HISTORY_KEY = "chatHistory";
+
+function getStorage(key, fallback) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return value === null ? fallback : value;
+    } catch (error) {
+        return fallback;
+    }
+}
+
+function saveStorage(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+}
+
+function displayStarredMessages() {
+    const container = document.getElementById("starredMessages");
+    const history = getStorage(HISTORY_KEY, []);
+
+    container.innerHTML = "";
+
+    const starred = history
+        .map(function(message, index) {
+            return {
+                message: message,
+                index: index
+            };
+        })
+        .filter(function(item) {
+            return item.message.starred === true;
+        });
+
+    if (!starred.length) {
+        container.innerHTML =
+            '<p class="empty">⭐ You have no starred messages yet.</p>';
+        return;
+    }
+
+    starred.forEach(function(item) {
+        const message = item.message;
+
+        const box = document.createElement("div");
+        box.className = "message";
+
+        if (message.type === "image" && message.image) {
+            const image = document.createElement("img");
+            image.src = message.image;
+            image.alt = "Starred image";
+            box.appendChild(image);
+        } else {
+            const content = document.createElement("p");
+            content.className = "message-content";
+            content.textContent = message.text || "";
+            box.appendChild(content);
+        }
+
+        const time = document.createElement("small");
+        time.textContent = "Saved: " + (message.time || "Time unavailable");
+
+        const removeStarBtn = document.createElement("button");
+        removeStarBtn.className = "action";
+        removeStarBtn.textContent = "Remove Star";
+
+        removeStarBtn.addEventListener("click", function() {
+            const updated = getStorage(HISTORY_KEY, []);
+
+            if (!updated[item.index]) return;
+
+            updated[item.index].starred = false;
+
+            saveStorage(HISTORY_KEY, updated);
+            displayStarredMessages();
+        });
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "delete";
+        deleteBtn.textContent = "Delete Message";
+
+        deleteBtn.addEventListener("click", function() {
+            if (!confirm("Permanently delete this message from local chat history?")) {
+                return;
+            }
+
+            const updated = getStorage(HISTORY_KEY, []);
+
+            if (!updated[item.index]) return;
+
+            updated.splice(item.index, 1);
+
+            saveStorage(HISTORY_KEY, updated);
+            displayStarredMessages();
+        });
+
+        box.appendChild(time);
+        box.appendChild(removeStarBtn);
+        box.appendChild(deleteBtn);
+
+        container.appendChild(box);
+    });
+}
+
+document.getElementById("backBtn")
+.addEventListener("click", function() {
+    window.location.href = "home.html";
+});
+
+displayStarredMessages();
+
+window.addEventListener("storage", function(event) {
+    if (event.key === HISTORY_KEY) {
+        displayStarredMessages();
+    }
+});
+</script></body>
+</html>

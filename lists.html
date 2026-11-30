@@ -1,0 +1,523 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Lists | Chatora</title><style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    color: #222;
+}
+
+header {
+    background: #075e54;
+    color: white;
+    padding: 17px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+header button {
+    background: transparent;
+    border: 0;
+    color: white;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 700px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.panel {
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px #00000010;
+}
+
+h3 {
+    margin-top: 0;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+    margin: 8px 0;
+}
+
+button.action {
+    background: #075e54;
+    color: white;
+    border: 0;
+    padding: 11px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    margin: 5px 3px 5px 0;
+}
+
+button.danger {
+    background: #c62828;
+}
+
+button.secondary {
+    background: #607d8b;
+}
+
+.list-card {
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    padding: 14px;
+    margin: 12px 0;
+}
+
+.list-card h4 {
+    margin: 0 0 7px;
+}
+
+.muted {
+    color: #777;
+    font-size: 13px;
+}
+
+.contact-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.contact-row input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+}
+
+.contact-row span {
+    overflow-wrap: anywhere;
+}
+
+.member {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.member span {
+    overflow-wrap: anywhere;
+}
+
+.empty {
+    text-align: center;
+    color: #777;
+    padding: 20px 5px;
+}
+
+.hidden {
+    display: none;
+}
+
+.status {
+    font-size: 14px;
+    margin-top: 10px;
+    color: #075e54;
+}
+</style></head><body><header>
+    <button id="backBtn" aria-label="Go back">←</button>
+    <h2>Contact Lists</h2>
+</header><main class="container"><section class="panel">
+    <h3>Create a Contact List</h3>
+    <input type="text" id="listName" placeholder="Enter list name">
+    <button class="action" id="createBtn">Create List</button>
+    <p class="muted">Create lists to organize your contacts.</p>
+    <p class="status" id="status"></p>
+</section>
+
+<section class="panel">
+    <h3>My Contact Lists</h3>
+    <div id="listsContainer"></div>
+</section>
+
+<section class="panel hidden" id="manager">
+    <h3 id="managerTitle">Manage List</h3>
+
+    <label for="renameInput">Rename this list</label>
+    <input type="text" id="renameInput" placeholder="New list name">
+    <button class="action" id="renameBtn">Save Name</button>
+
+    <h3>Members</h3>
+    <div id="membersContainer"></div>
+
+    <h3>Add Contacts</h3>
+    <input type="text" id="contactSearch" placeholder="Search contacts">
+    <div id="contactsContainer"></div>
+
+    <button class="action" id="addBtn">Add Selected Contacts</button>
+    <button class="secondary action" id="closeBtn">Close</button>
+    <button class="danger action" id="deleteBtn">Delete List</button>
+</section>
+
+</main><script>
+(function () {
+    const STORAGE_KEY = "cpChatCustomLists";
+    const CONTACTS_KEY = "cpChatSavedContacts";
+
+    const listNameInput = document.getElementById("listName");
+    const createBtn = document.getElementById("createBtn");
+    const listsContainer = document.getElementById("listsContainer");
+    const manager = document.getElementById("manager");
+    const managerTitle = document.getElementById("managerTitle");
+    const renameInput = document.getElementById("renameInput");
+    const renameBtn = document.getElementById("renameBtn");
+    const membersContainer = document.getElementById("membersContainer");
+    const contactsContainer = document.getElementById("contactsContainer");
+    const contactSearch = document.getElementById("contactSearch");
+    const addBtn = document.getElementById("addBtn");
+    const closeBtn = document.getElementById("closeBtn");
+    const deleteBtn = document.getElementById("deleteBtn");
+    const status = document.getElementById("status");
+
+    let lists = loadLists();
+    let contacts = loadContacts();
+    let activeListId = null;
+
+    function loadLists() {
+        try {
+            const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+            return Array.isArray(data) ? data : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function loadContacts() {
+        try {
+            const data = JSON.parse(localStorage.getItem(CONTACTS_KEY) || "[]");
+            return Array.isArray(data) ? data : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function saveLists() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lists));
+    }
+
+    function contactId(contact) {
+        return String(
+            contact.id ||
+            contact._id ||
+            contact.phone ||
+            contact.name ||
+            ""
+        );
+    }
+
+    function contactName(contact) {
+        return contact.name ||
+            contact.fullName ||
+            contact.username ||
+            contact.phone ||
+            "Unnamed Contact";
+    }
+
+    function findContact(id) {
+        return contacts.find(contact => contactId(contact) === String(id));
+    }
+
+    function getActiveList() {
+        return lists.find(list => String(list.id) === String(activeListId));
+    }
+
+    function showStatus(message) {
+        status.textContent = message;
+    }
+
+    function createElement(tag, className, text) {
+        const element = document.createElement(tag);
+
+        if (className) {
+            element.className = className;
+        }
+
+        if (text !== undefined) {
+            element.textContent = text;
+        }
+
+        return element;
+    }
+
+    function renderLists() {
+        listsContainer.replaceChildren();
+
+        if (lists.length === 0) {
+            listsContainer.appendChild(
+                createElement("p", "empty", "You have not created any lists yet.")
+            );
+            return;
+        }
+
+        lists.forEach(list => {
+            const card = createElement("div", "list-card");
+            const title = createElement("h4", "", list.name || "Unnamed List");
+            const count = createElement(
+                "p",
+                "muted",
+                (Array.isArray(list.contacts) ? list.contacts.length : 0) +
+                " member(s)"
+            );
+
+            const manageBtn = createElement("button", "action", "Manage List");
+
+            manageBtn.addEventListener("click", () => {
+                openManager(list.id);
+            });
+
+            card.append(title, count, manageBtn);
+            listsContainer.appendChild(card);
+        });
+    }
+
+    function openManager(id) {
+        activeListId = id;
+        const list = getActiveList();
+
+        if (!list) return;
+
+        if (!Array.isArray(list.contacts)) {
+            list.contacts = [];
+        }
+
+        manager.classList.remove("hidden");
+        managerTitle.textContent = "Manage: " + list.name;
+        renameInput.value = list.name;
+        contactSearch.value = "";
+
+        renderMembers();
+        renderContacts();
+    }
+
+    function renderMembers() {
+        membersContainer.replaceChildren();
+
+        const list = getActiveList();
+        if (!list) return;
+
+        if (list.contacts.length === 0) {
+            membersContainer.appendChild(
+                createElement("p", "empty", "No members in this list yet.")
+            );
+            return;
+        }
+
+        list.contacts.forEach(id => {
+            const row = createElement("div", "member");
+            const contact = findContact(id);
+            const name = contact
+                ? contactName(contact)
+                : "Contact (" + id + ")";
+
+            const label = createElement("span", "", name);
+            const removeBtn = createElement("button", "danger action", "Remove");
+
+            removeBtn.addEventListener("click", () => {
+                list.contacts = list.contacts.filter(
+                    memberId => String(memberId) !== String(id)
+                );
+
+                saveLists();
+                renderMembers();
+                renderContacts();
+                renderLists();
+            });
+
+            row.append(label, removeBtn);
+            membersContainer.appendChild(row);
+        });
+    }
+
+    function renderContacts() {
+        contactsContainer.replaceChildren();
+
+        contacts = loadContacts();
+
+        const list = getActiveList();
+        if (!list) return;
+
+        const search = contactSearch.value.trim().toLowerCase();
+
+        const availableContacts = contacts.filter(contact => {
+            const id = contactId(contact);
+
+            if (!id || list.contacts.some(memberId => String(memberId) === id)) {
+                return false;
+            }
+
+            return contactName(contact).toLowerCase().includes(search) ||
+                String(contact.phone || "").toLowerCase().includes(search);
+        });
+
+        if (contacts.length === 0) {
+            contactsContainer.appendChild(
+                createElement(
+                    "p",
+                    "empty",
+                    "No saved contacts found. Add contacts to Chatora first."
+                )
+            );
+            return;
+        }
+
+        if (availableContacts.length === 0) {
+            contactsContainer.appendChild(
+                createElement("p", "empty", "No matching contacts available.")
+            );
+            return;
+        }
+
+        availableContacts.forEach(contact => {
+            const row = createElement("label", "contact-row");
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.value = contactId(contact);
+
+            const name = createElement("span", "", contactName(contact));
+
+            row.append(checkbox, name);
+            contactsContainer.appendChild(row);
+        });
+    }
+
+    createBtn.addEventListener("click", () => {
+        const name = listNameInput.value.trim();
+
+        if (!name) {
+            showStatus("Please enter a list name.");
+            return;
+        }
+
+        const duplicate = lists.some(
+            list => String(list.name).toLowerCase() === name.toLowerCase()
+        );
+
+        if (duplicate) {
+            showStatus("A list with this name already exists.");
+            return;
+        }
+
+        lists.push({
+            id: "list_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8),
+            name: name,
+            contacts: [],
+            createdAt: new Date().toISOString()
+        });
+
+        saveLists();
+        listNameInput.value = "";
+        showStatus("Contact list created successfully.");
+        renderLists();
+    });
+
+    renameBtn.addEventListener("click", () => {
+        const list = getActiveList();
+        const newName = renameInput.value.trim();
+
+        if (!list || !newName) {
+            alert("Enter a valid list name.");
+            return;
+        }
+
+        const duplicate = lists.some(item =>
+            String(item.id) !== String(list.id) &&
+            String(item.name).toLowerCase() === newName.toLowerCase()
+        );
+
+        if (duplicate) {
+            alert("Another list already has this name.");
+            return;
+        }
+
+        list.name = newName;
+        saveLists();
+        managerTitle.textContent = "Manage: " + newName;
+        renderLists();
+        alert("List name updated.");
+    });
+
+    addBtn.addEventListener("click", () => {
+        const list = getActiveList();
+        if (!list) return;
+
+        const selected = contactsContainer.querySelectorAll(
+            'input[type="checkbox"]:checked'
+        );
+
+        selected.forEach(checkbox => {
+            const id = checkbox.value;
+
+            if (!list.contacts.some(memberId => String(memberId) === id)) {
+                list.contacts.push(id);
+            }
+        });
+
+        saveLists();
+        renderMembers();
+        renderContacts();
+        renderLists();
+    });
+
+    deleteBtn.addEventListener("click", () => {
+        const list = getActiveList();
+        if (!list) return;
+
+        if (!confirm("Are you sure you want to delete this contact list?")) {
+            return;
+        }
+
+        lists = lists.filter(
+            item => String(item.id) !== String(activeListId)
+        );
+
+        saveLists();
+        activeListId = null;
+        manager.classList.add("hidden");
+        renderLists();
+    });
+
+    closeBtn.addEventListener("click", () => {
+        manager.classList.add("hidden");
+        activeListId = null;
+    });
+
+    contactSearch.addEventListener("input", renderContacts);
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+        window.location.href = "home.html";
+    });
+
+    renderLists();
+})();
+</script></body>
+</html>

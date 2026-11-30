@@ -3,33 +3,909 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calls - CP Chat</title>
+<title>Calls - Chatora</title>
 <link rel="stylesheet" href="style.css">
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    background:#080d11;
+    color:white;
+    font-family:Arial,sans-serif;
+}
+
+.calls-page{
+    max-width:700px;
+    min-height:100vh;
+    margin:auto;
+    padding-bottom:110px;
+}
+
+.top{
+    height:75px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 22px;
+    position:relative;
+}
+
+.top h2{font-size:27px;font-weight:500}
+
+.top-actions{display:flex;gap:22px;align-items:center}
+
+.icon-btn{
+    border:none;
+    background:transparent;
+    color:white;
+    font-size:29px;
+    cursor:pointer;
+}
+
+.menu{
+    display:none;
+    position:absolute;
+    right:12px;
+    top:65px;
+    width:225px;
+    background:#20272c;
+    border-radius:12px;
+    box-shadow:0 8px 25px #0009;
+    z-index:100;
+    overflow:hidden;
+}
+
+.menu button{
+    display:block;
+    width:100%;
+    text-align:left;
+    padding:17px;
+    border:none;
+    background:transparent;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.menu button:hover{background:#303940}
+
+.search-box{display:none;padding:10px 20px}
+
+.search-box input,
+.modal input,
+.modal textarea,
+.modal select{
+    width:100%;
+    padding:13px;
+    margin:8px 0;
+    background:#0b1116;
+    border:1px solid #39434a;
+    color:white;
+    border-radius:8px;
+    font-size:15px;
+}
+
+.modal textarea{min-height:100px;resize:vertical}
+
+.quick-actions{
+    display:flex;
+    gap:22px;
+    overflow-x:auto;
+    padding:20px 22px 25px;
+}
+
+.quick-actions::-webkit-scrollbar,
+.contact-strip::-webkit-scrollbar{display:none}
+
+.quick{
+    min-width:105px;
+    text-align:center;
+    cursor:pointer;
+}
+
+.quick-icon{
+    width:78px;
+    height:78px;
+    border-radius:50%;
+    background:#20272c;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:30px;
+    margin:auto auto 12px;
+}
+
+.quick p{margin:0;font-size:16px}
+
+.section-title{font-size:23px;margin:18px 22px}
+
+.contact-strip{
+    display:flex;
+    gap:20px;
+    overflow-x:auto;
+    padding:10px 22px 20px;
+}
+
+.small-contact{
+    min-width:75px;
+    max-width:85px;
+    text-align:center;
+    cursor:pointer;
+}
+
+.small-contact img{
+    width:65px;
+    height:65px;
+    border-radius:50%;
+    object-fit:cover;
+    background:#263238;
+}
+
+.small-contact p{
+    font-size:12px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.call-list{padding:0 15px}
+
+.call-item{
+    display:flex;
+    align-items:center;
+    padding:15px 5px;
+    gap:14px;
+    border-bottom:1px solid #182026;
+}
+
+.call-avatar{
+    width:57px;
+    height:57px;
+    border-radius:50%;
+    object-fit:cover;
+    background:#263238;
+}
+
+.call-info{flex:1;min-width:0}
+.call-name{font-size:17px;margin-bottom:6px}
+.call-time{font-size:14px;color:#aeb7bd}
+
+.call-back{
+    border:none;
+    background:transparent;
+    color:white;
+    font-size:25px;
+    cursor:pointer;
+    padding:10px;
+}
+
+.empty{
+    text-align:center;
+    color:#9ba5ac;
+    padding:35px 20px;
+}
+
+.fab{
+    position:fixed;
+    right:25px;
+    bottom:25px;
+    width:78px;
+    height:78px;
+    border:none;
+    border-radius:25px;
+    background:#f5f5f5;
+    color:#101820;
+    font-size:29px;
+    cursor:pointer;
+    box-shadow:0 5px 18px #0008;
+    z-index:50;
+}
+
+.modal-bg{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:#000b;
+    z-index:200;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+}
+
+.modal{
+    background:#182127;
+    width:100%;
+    max-width:420px;
+    max-height:85vh;
+    overflow-y:auto;
+    padding:22px;
+    border-radius:18px;
+}
+
+.modal h3{margin-top:0}
+
+.modal button{
+    padding:12px 16px;
+    border:none;
+    border-radius:8px;
+    margin:8px 5px 0 0;
+    cursor:pointer;
+}
+
+.primary{background:#16a085;color:white}
+.cancel{background:#303940;color:white}
+.danger{background:#a93226;color:white}
+
+.setting-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:15px 0;
+    border-bottom:1px solid #303940;
+}
+
+.setting-row p{margin:0}
+.setting-row small{color:#aeb7bd}
+
+.ad-card{
+    background:#202a31;
+    border-radius:12px;
+    padding:12px;
+    margin:12px 0;
+}
+
+.ad-card img{
+    width:100%;
+    max-height:180px;
+    object-fit:cover;
+    border-radius:8px;
+}
+
+.ad-card h4{margin:10px 0}
+.ad-card p{color:#d0d7dc;line-height:1.5}
+
+.ad-actions{display:flex;justify-content:flex-end}
+
+.status-note{
+    color:#9ba5ac;
+    font-size:13px;
+    line-height:1.5;
+}
+
+.hidden{display:none!important}
+</style>
 </head>
+
 <body>
-<div class="settings-page">
-    <div class="settings-header">
-        <button id="backCalls">←</button>
-        <h2>Calls</h2>
+
+<div class="calls-page">
+
+<header class="top">
+    <h2>Calls</h2>
+
+    <div class="top-actions">
+        <button class="icon-btn" id="searchBtn" title="Search">⌕</button>
+        <button class="icon-btn" id="menuBtn" title="More options">⋮</button>
     </div>
-    <div class="settings-list">
-        <div class="setting-item">
-            📞 Alex Johnson
-            <br>
-            <small>Yesterday, 6:45 PM</small>
-        </div>
-        <div class="setting-item">
-            📞 John Smith
-            <br>
-            <small>Today, 10:20 AM</small>
-        </div>
-        <div class="setting-item">
-            📹 Jane Wilson
-            <br>
-            <small>Missed Video Call</small>
-        </div>
+
+    <div class="menu" id="moreMenu">
+        <button id="advertiseBtn">📢 Advertise</button>
+        <button id="clearCallsBtn">Clear call log</button>
+        <button id="scheduledBtn">Scheduled calls</button>
+        <button id="settingsBtn">⚙️ Settings</button>
+    </div>
+</header>
+
+<div class="search-box" id="searchBox">
+    <input id="callSearch" type="search" placeholder="Search contacts and calls...">
+</div>
+
+<section class="quick-actions">
+
+    <div class="quick" id="quickCall">
+        <div class="quick-icon">☎</div>
+        <p>Call</p>
+    </div>
+
+    <div class="quick" id="quickSchedule">
+        <div class="quick-icon">▦</div>
+        <p>Schedule</p>
+    </div>
+
+    <div class="quick" id="quickKeypad">
+        <div class="quick-icon">⠿</div>
+        <p>Keypad</p>
+    </div>
+
+</section>
+
+<h3 class="section-title">Chatora contacts</h3>
+
+<div class="contact-strip" id="frequentContacts">
+    <p style="color:#9ba5ac">Loading registered users...</p>
+</div>
+
+<h3 class="section-title">Recent</h3>
+
+<div class="call-list" id="callList">
+    <div class="empty">
+        No calls yet.<br>
+        Your recent calls will appear here.
     </div>
 </div>
-<script src="script.js"></script>
+
+</div>
+
+<button class="fab" id="newCallBtn" title="New call">☎＋</button>
+
+<div class="modal-bg" id="modalBg">
+    <div class="modal">
+        <h3 id="modalTitle">Call</h3>
+        <div id="modalContent"></div>
+        <button class="cancel" id="closeModal">Close</button>
+    </div>
+</div>
+
+<script>
+const API =
+    location.hostname === "localhost" ||
+    location.hostname === "127.0.0.1"
+    ? "http://localhost:3000"
+    : "https://cp-chat.onrender.com";
+
+const token = localStorage.getItem("cpChatToken");
+const currentUserId = localStorage.getItem("cpChatUserId");
+
+const menu = document.getElementById("moreMenu");
+const modalBg = document.getElementById("modalBg");
+
+let registeredUsers = [];
+
+function getStored(key){
+    try{
+        return JSON.parse(localStorage.getItem(key) || "[]");
+    }catch(error){
+        return [];
+    }
+}
+
+function saveStored(key,value){
+    localStorage.setItem(key,JSON.stringify(value));
+}
+
+function escapeHTML(value){
+    return String(value || "").replace(/[&<>"']/g,c=>({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    }[c]));
+}
+
+function openModal(title,html){
+    document.getElementById("modalTitle").textContent=title;
+    document.getElementById("modalContent").innerHTML=html;
+    modalBg.style.display="flex";
+}
+
+function closeModal(){
+    modalBg.style.display="none";
+}
+
+document.getElementById("closeModal").onclick=closeModal;
+
+modalBg.addEventListener("click",function(event){
+    if(event.target===modalBg) closeModal();
+});
+
+/* MENU */
+
+document.getElementById("menuBtn").onclick=function(event){
+    event.stopPropagation();
+
+    menu.style.display=
+        menu.style.display==="block"?"none":"block";
+};
+
+document.addEventListener("click",function(event){
+    if(!event.target.closest("#menuBtn") &&
+       !event.target.closest("#moreMenu")){
+        menu.style.display="none";
+    }
+});
+
+/* SEARCH */
+
+document.getElementById("searchBtn").onclick=function(){
+    const box=document.getElementById("searchBox");
+
+    box.style.display=
+        box.style.display==="block"?"none":"block";
+
+    if(box.style.display==="block"){
+        document.getElementById("callSearch").focus();
+    }
+};
+
+document.getElementById("callSearch").addEventListener("input",function(){
+    const term=this.value.toLowerCase();
+
+    document.querySelectorAll(".small-contact").forEach(item=>{
+        item.style.display=
+            item.textContent.toLowerCase().includes(term)?"":"none";
+    });
+
+    document.querySelectorAll(".call-item").forEach(item=>{
+        item.style.display=
+            item.textContent.toLowerCase().includes(term)?"":"none";
+    });
+});
+
+/* CALL NAVIGATION */
+
+function openNewCall(){
+    location.href="newcall.html";
+}
+
+document.getElementById("quickCall").onclick=openNewCall;
+document.getElementById("newCallBtn").onclick=openNewCall;
+
+/* SCHEDULE */
+
+document.getElementById("quickSchedule").onclick=function(){
+
+    openModal("Schedule a call",`
+        <p>Choose when you want to schedule your call.</p>
+        <input type="datetime-local" id="scheduleDate">
+        <input type="text" id="scheduleTitle" placeholder="Call title (optional)">
+        <button class="primary" id="saveSchedule">Save schedule</button>
+    `);
+
+    document.getElementById("saveSchedule").onclick=function(){
+
+        const date=document.getElementById("scheduleDate").value;
+        const title=document.getElementById("scheduleTitle").value.trim();
+
+        if(!date){
+            alert("Choose a date and time.");
+            return;
+        }
+
+        if(new Date(date).getTime()<=Date.now()){
+            alert("Choose a future date and time.");
+            return;
+        }
+
+        const schedules=getStored("ChatoraSchedules");
+
+        schedules.push({
+            date,
+            title,
+            createdAt:Date.now()
+        });
+
+        saveStored("Schedules",schedules);
+
+        closeModal();
+        alert("Schedule saved on this device.");
+    };
+};
+
+/* KEYPAD */
+
+document.getElementById("quickKeypad").onclick=function(){
+
+    openModal("Keypad",`
+        <input id="phoneNumber" type="tel" placeholder="Enter phone number">
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+            ${["1","2","3","4","5","6","7","8","9","*","0","#"].map(n=>
+                `<button class="cancel keypad-key" data-number="${n}">${n}</button>`
+            ).join("")}
+        </div>
+
+        <button class="primary" id="numberCall">Continue</button>
+    `);
+
+    document.querySelectorAll(".keypad-key").forEach(button=>{
+        button.onclick=function(){
+            document.getElementById("phoneNumber").value+=this.dataset.number;
+        };
+    });
+
+    document.getElementById("numberCall").onclick=function(){
+        const number=document.getElementById("phoneNumber").value.trim();
+
+        if(!number){
+            alert("Enter a phone number.");
+            return;
+        }
+
+        alert("Phone-number calling is not connected yet.");
+    };
+};
+
+/* ADVERTISE */
+
+function showAdvertise(){
+
+    openModal("Advertise on Chatora",`
+        <p>Create an advert for your business.</p>
+
+        <input id="adBusiness" maxlength="80" placeholder="Business name">
+
+        <textarea id="adDescription" maxlength="1000"
+            placeholder="Describe your product or service"></textarea>
+
+        <input id="adContact" maxlength="100"
+            placeholder="Business contact details">
+
+        <label>Advert image (optional)</label>
+        <input id="adImage" type="file" accept="image/*">
+
+        <p class="status-note">
+            Your advert will be saved on this device for now.
+            It will not automatically appear to other Chatora users.
+        </p>
+
+        <button class="primary" id="publishAd">Save advert</button>
+        <button class="cancel" id="viewAds">My adverts</button>
+    `);
+
+    document.getElementById("publishAd").onclick=function(){
+
+        const business=document.getElementById("adBusiness").value.trim();
+        const description=document.getElementById("adDescription").value.trim();
+        const contact=document.getElementById("adContact").value.trim();
+        const imageFile=document.getElementById("adImage").files[0];
+
+        if(!business || !description || !contact){
+            alert("Please enter the business name, description and contact details.");
+            return;
+        }
+
+        if(imageFile && !imageFile.type.startsWith("image/")){
+            alert("Please select a valid image.");
+            return;
+        }
+
+        function saveAdvert(image){
+
+            const adverts=getStored("ChatoraAdverts");
+
+            adverts.unshift({
+                id:Date.now().toString(),
+                business,
+                description,
+                contact,
+                image:image || "",
+                createdAt:new Date().toISOString()
+            });
+
+            saveStored("ChatoraAdverts",adverts);
+
+            alert("Your advert has been saved on this device.");
+            showMyAdverts();
+        }
+
+        if(imageFile){
+
+            if(imageFile.size>2*1024*1024){
+                alert("Please choose an image smaller than 2 MB.");
+                return;
+            }
+
+            const reader=new FileReader();
+
+            reader.onload=function(){
+                saveAdvert(reader.result);
+            };
+
+            reader.readAsDataURL(imageFile);
+
+        }else{
+            saveAdvert("");
+        }
+    };
+
+    document.getElementById("viewAds").onclick=showMyAdverts;
+}
+
+function showMyAdverts(){
+
+    const adverts=getStored("cpChatAdverts");
+
+    if(!adverts.length){
+        openModal("My adverts",`
+            <p>You have not saved any adverts yet.</p>
+            <button class="primary" id="createFirstAd">Create advert</button>
+        `);
+
+        document.getElementById("createFirstAd").onclick=showAdvertise;
+        return;
+    }
+
+    openModal("My adverts",`
+        <p class="status-note">These adverts are saved on this device.</p>
+
+        ${adverts.map(ad=>`
+            <div class="ad-card">
+                ${ad.image?`<img src="${ad.image}" alt="Advert image">`:""}
+                <h4>${escapeHTML(ad.business)}</h4>
+                <p>${escapeHTML(ad.description)}</p>
+                <p>Contact: ${escapeHTML(ad.contact)}</p>
+                <div class="ad-actions">
+                    <button class="danger delete-ad" data-id="${escapeHTML(ad.id)}">
+                        Delete
+                    </button>
+                </div>
+            </div>
+        `).join("")}
+    `);
+
+    document.querySelectorAll(".delete-ad").forEach(button=>{
+        button.onclick=function(){
+
+            if(!confirm("Delete this advert?")) return;
+
+            const updated=getStored("ChatoraAdverts")
+                .filter(ad=>ad.id!==this.dataset.id);
+
+            saveStored("ChatoraAdverts",updated);
+            showMyAdverts();
+        };
+    });
+}
+
+document.getElementById("advertiseBtn").onclick=showAdvertise;
+
+/* SETTINGS */
+
+document.getElementById("settingsBtn").onclick=function(){
+
+    const settings=JSON.parse(
+        localStorage.getItem("ChatoraCallSettings") || "{}"
+    );
+
+    openModal("Call settings",`
+        <div class="setting-row">
+            <div>
+                <p>Call notifications</p>
+                <small>Receive call notifications</small>
+            </div>
+            <input type="checkbox" id="callNotifications"
+                ${settings.notifications!==false?"checked":""}>
+        </div>
+
+        <div class="setting-row">
+            <div>
+                <p>Vibration</p>
+                <small>Vibrate for incoming calls</small>
+            </div>
+            <input type="checkbox" id="callVibration"
+                ${settings.vibration!==false?"checked":""}>
+        </div>
+
+        <div class="setting-row">
+            <div>
+                <p>Ringtone</p>
+                <small>Choose a ringtone preference</small>
+            </div>
+            <select id="callRingtone" style="width:125px">
+                <option value="default">Default</option>
+                <option value="silent">Silent</option>
+            </select>
+        </div>
+
+        <div class="setting-row">
+            <div>
+                <p>Call privacy</p>
+                <small>Who can contact you?</small>
+            </div>
+            <select id="callPrivacy" style="width:125px">
+                <option value="everyone">Everyone</option>
+                <option value="contacts">Contacts only</option>
+            </select>
+        </div>
+
+        <button class="primary" id="saveCallSettings">Save settings</button>
+    `);
+
+    document.getElementById("callRingtone").value=
+        settings.ringtone || "default";
+
+    document.getElementById("callPrivacy").value=
+        settings.privacy || "everyone";
+
+    document.getElementById("saveCallSettings").onclick=function(){
+
+        const updated={
+            notifications:document.getElementById("callNotifications").checked,
+            vibration:document.getElementById("callVibration").checked,
+            ringtone:document.getElementById("callRingtone").value,
+            privacy:document.getElementById("callPrivacy").value
+        };
+
+        localStorage.setItem(
+            "ChatoraCallSettings",
+            JSON.stringify(updated)
+        );
+
+        alert("Call settings saved on this device.");
+        closeModal();
+    };
+};
+
+/* SCHEDULED CALLS */
+
+document.getElementById("scheduledBtn").onclick=function(){
+
+    const schedules=getStored("cpChatSchedules");
+
+    const content=schedules.length
+        ? schedules.map(s=>
+            `${s.title || "Scheduled call"} — ${new Date(s.date).toLocaleString()}`
+          ).join("\n")
+        : "No scheduled calls yet.";
+
+    openModal("Scheduled calls",`
+        <pre style="white-space:pre-wrap;color:white">${escapeHTML(content)}</pre>
+    `);
+};
+
+/* CALL HISTORY */
+
+function renderCalls(calls){
+
+    const list=document.getElementById("callList");
+
+    if(!calls.length){
+        list.innerHTML=`
+            <div class="empty">
+                No calls yet.<br>
+                Your recent calls will appear here.
+            </div>
+        `;
+        return;
+    }
+
+    list.innerHTML=calls.map(call=>`
+        <div class="call-item">
+            <img class="call-avatar"
+                src="${escapeHTML(call.photo || "images/chatora-logo.jpeg")}"
+                alt="">
+
+            <div class="call-info">
+                <div class="call-name">
+                    ${escapeHTML(call.name || "Unknown contact")}
+                </div>
+
+                <div class="call-time">
+                    ${escapeHTML(call.direction || "Call")}
+                    · ${escapeHTML(call.time || "")}
+                </div>
+            </div>
+
+            <button class="call-back" data-id="${escapeHTML(call.userId || "")}">
+                ☎
+            </button>
+        </div>
+    `).join("");
+
+    list.querySelectorAll(".call-back").forEach(button=>{
+        button.onclick=function(){
+            if(!this.dataset.id){
+                alert("No contact is attached to this call.");
+                return;
+            }
+
+            const user=registeredUsers.find(u=>
+                String(u._id || u.id)===this.dataset.id
+            );
+
+            if(!user) return;
+
+            localStorage.setItem("chatUserId",user._id || user.id);
+            localStorage.setItem("chatName",user.name || "Chatora User");
+
+            location.href="voicecall.html";
+        };
+    });
+}
+
+document.getElementById("clearCallsBtn").onclick=function(){
+
+    if(confirm("Clear your call history on this device?")){
+        localStorage.removeItem("ChatoraCallHistory");
+        renderCalls([]);
+    }
+};
+
+/* REAL REGISTERED USERS */
+
+async function loadContacts(){
+
+    const strip=document.getElementById("frequentContacts");
+
+    if(!token){
+        strip.innerHTML='<p class="status-note">Please log in to see registered users.</p>';
+        return;
+    }
+
+    try{
+
+        const response=await fetch(API+"/users",{
+            headers:{
+                "Authorization":"Bearer "+token
+            }
+        });
+
+        if(!response.ok){
+            throw new Error("Could not load registered users.");
+        }
+
+        const data=await response.json();
+
+        registeredUsers=Array.isArray(data)
+            ?data
+            :(data.users || []);
+
+        const users=registeredUsers.filter(user=>{
+            const id=String(user._id || user.id || "");
+            return id && id!==String(currentUserId || "");
+        });
+
+        if(!users.length){
+            strip.innerHTML='<p class="status-note">No other registered users yet.</p>';
+            return;
+        }
+
+        strip.innerHTML=users.slice(0,30).map(user=>{
+
+            const id=user._id || user.id;
+
+            return `
+                <div class="small-contact"
+                    data-id="${escapeHTML(id)}"
+                    data-name="${escapeHTML(user.name || "CP Chat User")}">
+
+                    <img src="images/cp-logo.jpeg" alt="Profile">
+
+                    <p>${escapeHTML(user.name || "Chatora User")}</p>
+                </div>
+            `;
+        }).join("");
+
+        strip.querySelectorAll(".small-contact").forEach(item=>{
+
+            item.onclick=function(){
+
+                localStorage.setItem("chatUserId",this.dataset.id);
+                localStorage.setItem("chatName",this.dataset.name);
+
+                location.href="voicecall.html";
+            };
+        });
+
+    }catch(error){
+
+        console.error("Contact loading error:",error);
+
+        strip.innerHTML=
+            '<p style="color:#ff9999">Unable to load registered users.</p>';
+    }
+}
+
+/* INITIALIZE */
+
+renderCalls(getStored("cpChatCallHistory"));
+loadContacts();
+
+</script>
+
 </body>
 </html>

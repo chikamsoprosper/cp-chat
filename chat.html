@@ -1,73 +1,85 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CP Chat</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatora</title>
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
+
 <div class="chat-page" id="chat-page">
-<div class="chat-header">
-    <button id="backBtn">←</button>
-<div id="contactInfoBtn"
-class="contact-info-btn">
-    <img src="images/cp-logo.jpeg" class="avatar-img" alt="Profile">
-    <div class="chat-info">
-        <h3 id="chatName">Unknown User</h3>
-		<p id="typingStatus" class="typing-status"></p>
-        <p id="chatUsername">@unknown</p>
+
+    <div class="chat-header">
+        <button id="backBtn">←</button>
+
+        <div id="contactInfoBtn" class="contact-info-btn">
+            <img src="images/chatora-logo.jpeg" class="avatar-img" alt="Profile">
+
+            <div class="chat-info">
+                <h3 id="chatName">Unknown User</h3>
+                <p id="typingStatus" class="typing-status"></p>
+                <p id="chatUsername">@unknown</p>
+            </div>
+        </div>
+
+        <div class="chat-actions">
+            <button id="voiceCallBtn">📞</button>
+            <button id="videoCallBtn">📹</button>
+            <button id="chatMenuBtn">⋮</button>
+        </div>
     </div>
-</div>
-<div class="chat-actions">
-	<button id="voiceCallBtn">📞</button>
-	<button id="videoCallBtn">📹</button>
-	<button id="chatMenuBtn">⋮</button>
+
+    <div class="chat-search">
+        <input
+            type="text"
+            id="searchMessage"
+            placeholder="Search messages..."
+        >
     </div>
-</div>
-	<div class="chat-search">
-    <input
-        type="text"
-        id="searchMessage"
-        placeholder="Search messages...">
-</div>
+
     <div class="messages" id="messages">
-        <div class="received">
-            Hi 👋
-			<span class="message-info">
-			    10:44 AM    
-			</span>
-        </div>
-        <div class="sent">
-            Hello Alex!
-			<span class="message-info">
-			    10:45 AM ✓✓
-			</span>
-        </div>
+        <!-- Real messages will be loaded here -->
     </div>
+
     <div class="message-box">
-    <button class="icon-btn" id="emojiBtn">😊</button>
-    <button class="icon-btn" id="attachBtn">📎</button>
-	<input
-	    type="file"
-		id="attachInput"
-		hidden
-		multiple>
-    <input
-        type="text"
-        id="messageInput"
-        placeholder="Type a message...">
-    <button class="icon-btn" id="cameraBtn">📷</button>
-	<input
-    type="file"
-    id="cameraInput"
-    accept="image/*"
-    capture="environment"
-    hidden>
-	<button class="icon-btn" id="voiceBtn">🎤</button>
-    <button id="sendBtn">➤</button>
+
+        <button class="icon-btn" id="emojiBtn">😊</button>
+
+        <button class="icon-btn" id="attachBtn">📎</button>
+
+        <input
+            type="file"
+            id="attachInput"
+            hidden
+            multiple
+        >
+
+        <input
+            type="text"
+            id="messageInput"
+            placeholder="Type a message..."
+        >
+
+        <button class="icon-btn" id="cameraBtn">📷</button>
+
+        <input
+            type="file"
+            id="cameraInput"
+            accept="image/*"
+            capture="environment"
+            hidden
+        >
+
+        <button class="icon-btn" id="voiceBtn">🎤</button>
+
+        <button id="sendBtn">➤</button>
+
+    </div>
+
 </div>
-</div>
+
 <div id="emojiPicker" class="emoji-picker">
     <span>😀</span>
     <span>😂</span>
@@ -82,13 +94,16 @@ class="contact-info-btn">
     <span>🎉</span>
     <span>🙏</span>
 </div>
+
 <div id="imagePreview" class="image-preview hidden">
     <img id="previewImg" src="" alt="Preview">
+
     <div class="preview-buttons">
         <button id="cancelImage">Cancel</button>
         <button id="sendImage">Send</button>
     </div>
 </div>
+
 <div id="chatMenu" class="more-menu">
     <div class="menu-item">View Contact</div>
     <div class="menu-item">Search</div>
@@ -98,69 +113,121 @@ class="contact-info-btn">
     <div class="menu-item">Clear Chat</div>
     <div class="menu-item">Delete Chat</div>
 </div>
+
 <script>
 const isLocal =
     window.location.hostname === "localhost" ||
     window.location.hostname === "127.0.0.1";
-function startChatSocket(serverURL) {
+
+const serverURL = isLocal
+    ? "http://localhost:3000"
+    : "https://cp-chat.onrender.com";
+
+function startChatSocket() {
+
+    const token = localStorage.getItem("cpChatToken");
+
+    if (!token) {
+        alert("Please log in first.");
+        window.location.href = "login.html";
+        return;
+    }
+
     if (typeof io === "undefined") {
         console.error("Socket.IO client is not loaded.");
         return;
     }
-    window.chatSocket = io(serverURL);
+
+    window.chatSocket = io(serverURL, {
+        auth: {
+            token: token
+        }
+    });
+
     window.chatSocket.on("connect", function () {
-        console.log("Connected to CP Chat server:", serverURL);
+        console.log("Connected to Chatora:", serverURL);
     });
+
     window.chatSocket.on("disconnect", function () {
-        console.log("Disconnected from CP Chat server");
+        console.log("Disconnected from Chatora.");
     });
+
     window.chatSocket.on("connect_error", function (error) {
         console.error("Socket connection error:", error.message);
     });
-    window.chatSocket.on("chat message", function (msg) {
-        console.log("Message received:", msg);
+
+    // Receive messages from other users
+    window.chatSocket.on("new-message", function (message) {
+
+        console.log("New message received:", message);
+
         const messages = document.getElementById("messages");
+
         if (!messages) return;
+
+        const currentUserId = localStorage.getItem("ChatoraUserId");
+
+        // Only display messages belonging to this conversation
+        const selectedUserId = localStorage.getItem("chatUserId");
+
+        if (
+            message.sender !== selectedUserId &&
+            message.recipient !== currentUserId
+        ) {
+            return;
+        }
+
+        const messageElement = document.createElement("div");
+
+        const isMine = message.sender === currentUserId;
+
+        messageElement.className = isMine ? "sent" : "received";
+
+        const messageText = document.createElement("div");
+        messageText.className = "message-text";
+        messageText.textContent = message.text;
+
+        const messageInfo = document.createElement("div");
+        messageInfo.className = "message-info";
+
+        const time = new Date(message.createdAt);
+
+        messageInfo.textContent = time.toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+
+        messageElement.appendChild(messageText);
+        messageElement.appendChild(messageInfo);
+
+        messages.appendChild(messageElement);
+
+        messages.scrollTop = messages.scrollHeight;
+
+        if (!isMine) {
+            showNotification("Chatora", message.text);
+        }
     });
 }
-// =====================================
-// LOCALHOST
-// =====================================
-if (isLocal) {
-    const script = document.createElement("script");
-    script.src = "/socket.io/socket.io.js";
-    script.onload = function () {
-        console.log("Local Socket.IO client loaded.");
-        startChatSocket("http://localhost:3000");
-    };
-    script.onerror = function () {
-        console.error(
-            "Could not load Socket.IO from localhost."
-        );
-    };
-    document.head.appendChild(script);
-}
-// =====================================
-// GITHUB PAGES
-// =====================================
-else {
-    const script = document.createElement("script");
-    script.src =
-        "https://cdn.socket.io/4.8.1/socket.io.min.js";
-    script.onload = function () {
-        console.log("CDN Socket.IO client loaded.");
-        startChatSocket(
-            "https://cp-chat.onrender.com"
-        );
-    };
-    script.onerror = function () {
-        console.error(
-            "Could not load Socket.IO CDN."
-        );
-    };
-    document.head.appendChild(script);
-}
+
+// Load Socket.IO
+const socketScript = document.createElement("script");
+
+socketScript.src = isLocal
+    ? "/socket.io/socket.io.js"
+    : "https://cdn.socket.io/4.8.1/socket.io.min.js";
+
+socketScript.onload = startChatSocket;
+
+socketScript.onerror = function () {
+    console.error("Could not load Socket.IO.");
+};
+
+document.head.appendChild(socketScript);
+
 </script>
+
 <script src="script.js"></script>
+
 </body>
 </html>

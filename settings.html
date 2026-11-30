@@ -3,33 +3,899 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Settings - CP Chat</title>
-<link rel="stylesheet" href="style.css">
+<title>Chatora Settings</title>
+
+<style>
+:root {
+    --bg: #0b1115;
+    --panel: #111b21;
+    --line: #202c33;
+    --text: #f1f3f5;
+    --muted: #aebac1;
+    --accent: #20a884;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+button { cursor: pointer; }
+
+header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px;
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 5;
+}
+
+header button {
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 25px;
+}
+
+header h1 {
+    flex: 1;
+    font-size: 22px;
+    font-weight: 500;
+    margin: 0;
+}
+
+main {
+    max-width: 780px;
+    margin: auto;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 22px;
+    border-bottom: 1px solid var(--line);
+}
+
+.avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #24443e;
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+}
+
+.copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.copy strong {
+    display: block;
+    font-size: 17px;
+    margin-bottom: 6px;
+}
+
+.copy small {
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.menu-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    min-height: 78px;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    text-align: left;
+}
+
+.menu-item:hover,
+.row:hover {
+    background: #142229;
+}
+
+.icon {
+    width: 35px;
+    font-size: 24px;
+    color: #9aa7ad;
+    text-align: center;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 17px 20px;
+    border-bottom: 1px solid var(--line);
+}
+
+.row select {
+    max-width: 170px;
+    padding: 9px;
+    color: white;
+    background: #18252b;
+    border: 1px solid #40515a;
+    border-radius: 6px;
+}
+
+.row input[type="checkbox"] {
+    width: 21px;
+    height: 21px;
+    accent-color: var(--accent);
+}
+
+.group-title {
+    padding: 20px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.note {
+    padding: 16px 20px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.panel {
+    margin: 15px;
+    padding: 18px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.field {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 15px;
+    background: #18252b;
+    color: white;
+    border: 1px solid #40515a;
+    border-radius: 7px;
+}
+
+label {
+    display: block;
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 12px;
+}
+
+.primary,
+.secondary,
+.row button {
+    padding: 11px 15px;
+    border: none;
+    border-radius: 7px;
+    color: white;
+    background: #075e54;
+}
+
+.secondary {
+    background: #26363d;
+}
+
+.danger {
+    background: #8b3030;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--line);
+}
+
+.hidden { display: none; }
+
+textarea.field {
+    min-height: 110px;
+    resize: vertical;
+}
+
+@media(max-width:520px) {
+    header { padding: 15px; }
+    header h1 { font-size: 20px; }
+    .menu-item { padding: 17px; }
+    .row { padding: 15px; }
+    .row select { max-width: 145px; }
+}
+</style>
 </head>
+
 <body>
-<div class="settings-page">
-    <div class="settings-header">
-        <button id="backSettings">←</button>
-        <h2>Settings</h2>
+
+<header>
+    <button id="backButton">←</button>
+    <h1 id="pageTitle">Settings</h1>
+    <button id="searchButton">⌕</button>
+</header>
+
+<input
+    id="searchInput"
+    class="field hidden"
+    placeholder="Search settings..."
+>
+
+<main id="homePage">
+
+    <div class="profile">
+        <div class="avatar" id="avatar">C</div>
+        <div class="copy">
+            <strong id="profileName">Your profile</strong>
+            <small id="profileInfo">Profile and account information</small>
+        </div>
     </div>
-    <div class="settings-list">
-        <div class="setting-item" id="profileSetting">
-            👤 Profile
+
+    <button class="menu-item" data-page="subscriptions">
+        <span class="icon">♧</span>
+        <span class="copy">
+            <strong>Subscriptions</strong>
+            <small>Explore Chatora Premium</small>
+        </span>
+    </button>
+
+    <button class="menu-item" data-page="linked">
+        <span class="icon">▣</span>
+        <span class="copy">
+            <strong>Linked devices</strong>
+            <small>Free: 2 devices · Premium: unlimited</small>
+        </span>
+    </button>
+
+    <button class="menu-item" data-page="account">
+        <span class="icon">⚿</span>
+        <span class="copy">
+            <strong>Account</strong>
+            <small>Security and account information</small>
+        </span>
+    </button>
+
+    <button class="menu-item" data-page="privacy">
+        <span class="icon">▣</span>
+        <span class="copy">
+            <strong>Privacy</strong>
+            <small>Manage your privacy</small>
+        </span>
+    </button>
+
+    <button class="menu-item" data-page="lists">
+        <span class="icon">▤</span>
+        <span class="copy">
+            <strong>Lists</strong>
+            <small>Create and organize contact lists</small>
+        </span>
+    </button>
+
+    <button class="menu-item" data-page="chats">
+        <span class="icon">▱</span>
+        <span class="copy">
+            <strong>Chats</strong>
+            <small>Theme, font and chat history</small>
+        </span>
+    </button>
+
+    <button class="menu-item" data-page="appearance">
+        <span class="icon">☷</span>
+        <span class="copy">
+            <strong>Appearance</strong>
+            <small>App theme and text size</small>
+        </span>
+    </button>
+
+    <button class="menu-item" data-page="events">
+        <span class="icon">▦</span>
+        <span class="copy">
+            <strong>Events</strong>
+            <small>Create and manage events</small>
+        </span>
+    </button>
+
+    <button class="menu-item" data-page="notifications">
+        <span class="icon">♧</span>
+        <span class="copy">
+            <strong>Notifications</strong>
+            <small>Messages, groups and calls</small>
+        </span>
+    </button>
+
+    <button class="menu-item" data-page="storage">
+        <span class="icon">◔</span>
+        <span class="copy">
+            <strong>Storage and data</strong>
+            <small>Storage and network usage</small>
+        </span>
+    </button>
+
+    <button class="menu-item" data-page="social">
+        <span class="icon">↗</span>
+        <span class="copy">
+            <strong>Facebook & Instagram</strong>
+            <small>Connect your social pages</small>
+        </span>
+    </button>
+
+    <button class="menu-item" data-page="accessibility">
+        <span class="icon">⚝</span>
+        <span class="copy">
+            <strong>Accessibility</strong>
+            <small>Contrast, motion and text size</small>
+        </span>
+    </button>
+
+    <button class="menu-item" data-page="language">
+        <span class="icon">◎</span>
+        <span class="copy">
+            <strong>App language</strong>
+            <small id="languageSummary">English</small>
+        </span>
+    </button>
+
+    <button class="menu-item" data-page="help">
+        <span class="icon">ⓘ</span>
+        <span class="copy">
+            <strong>Help and feedback</strong>
+            <small>FAQs and contact support</small>
+        </span>
+    </button>
+
+    <button class="menu-item" data-page="invite">
+        <span class="icon">♧</span>
+        <span class="copy">
+            <strong>Invite a contact</strong>
+            <small>Invite friends to Chatora</small>
+        </span>
+    </button>
+
+</main>
+
+<main id="detailPage" class="hidden"></main>
+
+<script>
+(function() {
+"use strict";
+
+const $ = selector => document.querySelector(selector);
+
+const home = $("#homePage");
+const detail = $("#detailPage");
+const title = $("#pageTitle");
+const search = $("#searchInput");
+
+let currentPage = "home";
+
+const languages = [
+"Afrikaans","Albanian","Amharic","Arabic","Armenian",
+"Azerbaijani","Basque","Belarusian","Bengali","Bosnian",
+"Bulgarian","Burmese","Catalan","Chinese (Simplified)",
+"Chinese (Traditional)","Croatian","Czech","Danish",
+"Dutch","English","Estonian","Filipino","Finnish",
+"French","Galician","Georgian","German","Greek",
+"Gujarati","Hausa","Hebrew","Hindi","Hungarian",
+"Icelandic","Igbo","Indonesian","Irish","Italian",
+"Japanese","Kannada","Kazakh","Khmer","Korean",
+"Kurdish","Lao","Latvian","Lithuanian","Macedonian",
+"Malay","Malayalam","Maltese","Marathi","Mongolian",
+"Nepali","Norwegian","Persian","Polish","Portuguese",
+"Punjabi","Romanian","Russian","Serbian","Sinhala",
+"Slovak","Slovenian","Somali","Spanish","Swahili",
+"Swedish","Tamil","Telugu","Thai","Turkish",
+"Ukrainian","Urdu","Uzbek","Vietnamese","Welsh",
+"Yorùbá"
+];
+
+const defaults = {
+    theme: "System default",
+    fontSize: "Medium",
+    lastSeen: "Everyone",
+    online: "Everyone",
+    profilePhoto: "Everyone",
+    about: "Everyone",
+    statusPrivacy: "My contacts",
+    disappearingMessages: "Off",
+    appLanguage: "English",
+    readReceipts: true,
+    messageNotifications: true,
+    groupNotifications: true,
+    callNotifications: true,
+    messagePreview: true,
+    autoDownloadPhotos: false,
+    autoDownloadVideos: false,
+    autoDownloadAudio: false,
+    autoDownloadDocuments: false,
+    highContrast: false,
+    reduceMotion: false
+};
+
+let prefs = {...defaults};
+
+try {
+    prefs = {
+        ...prefs,
+        ...JSON.parse(localStorage.getItem("ChatoraSettingsPrefs") || "{}")
+    };
+} catch(error) {}
+
+function savePrefs() {
+    localStorage.setItem("ChatoraSettingsPrefs", JSON.stringify(prefs));
+}
+
+function getData(key, fallback) {
+    try {
+        return JSON.parse(localStorage.getItem(key)) || fallback;
+    } catch(error) {
+        return fallback;
+    }
+}
+
+function section(name) {
+    return `<div class="group-title">${name}</div>`;
+}
+
+function row(name, description, key, options) {
+    let control;
+
+    if(options) {
+        control = `
+        <select data-pref="${key}">
+            ${options.map(option =>
+                `<option>${option}</option>`
+            ).join("")}
+        </select>`;
+    } else {
+        control = `
+        <input type="checkbox" data-pref="${key}">
+        `;
+    }
+
+    return `
+    <div class="row">
+        <div class="copy">
+            <strong>${name}</strong>
+            <small>${description}</small>
         </div>
-        <div class="setting-item" id="notificationsBtn">
-            🔔 Notifications
+        ${control}
+    </div>`;
+}
+
+function action(name, description, actionName, buttonText = "Open") {
+    return `
+    <div class="row">
+        <div class="copy">
+            <strong>${name}</strong>
+            <small>${description}</small>
         </div>
-        <div class="setting-item" id="privacyBtn">
-            🔒 Privacy
-        </div>
-        <div class="setting-item" id="darkModeBtn">
-            🌙 Dark Mode
-        </div>
-        <div class="setting-item" id="aboutBtn">
-            ℹ️ About CP Chat
-        </div>
+        <button data-action="${actionName}">${buttonText}</button>
+    </div>`;
+}
+
+const pages = {
+
+subscriptions: () =>
+    section("CHATORA PREMIUM") +
+    action(
+        "Explore Premium",
+        "₦7,000 weekly · ₦25,000 monthly · ₦90,000 yearly",
+        "subscription"
+    ) +
+    `<p class="note">Premium payments and activation will be connected through the backend.</p>`,
+
+linked: () =>
+    section("LINKED DEVICES") +
+    `<div class="panel">
+        <strong>Free accounts</strong>
+        <p>Up to 2 linked devices.</p>
+        <strong>Premium accounts</strong>
+        <p>Unlimited linked devices.</p>
+        <button class="primary" data-action="linkDevice">Link a device</button>
     </div>
-</div>
-<script src="script.js"></script>
+    <p class="note">Secure QR linking and device limits will be enforced by the backend.</p>`,
+
+account: () =>
+    section("ACCOUNT SECURITY") +
+    row("Security notifications", "Receive important account alerts.", "securityAlerts") +
+    action("Change number", "Change your registered phone number.", "changeNumber") +
+    action("Request account information", "Request a copy of your account information.", "accountInfo") +
+    action("Delete account", "Request account deletion.", "deleteAccount"),
+
+privacy: () =>
+    section("PERSONAL INFORMATION") +
+    row("Last seen", "Who can see your last seen?", "lastSeen",
+        ["Everyone","My contacts","Nobody"]) +
+    row("Online", "Who can see when you are online?", "online",
+        ["Everyone","Same as last seen"]) +
+    row("Profile photo", "Who can see your photo?", "profilePhoto",
+        ["Everyone","My contacts","Nobody"]) +
+    row("About", "Who can see your About?", "about",
+        ["Everyone","My contacts","Nobody"]) +
+    row("Status privacy", "Choose your status audience.", "statusPrivacy",
+        ["My contacts","My contacts except...","Only share with..."]) +
+    section("MESSAGES") +
+    row("Read receipts", "Enable or disable read receipts.", "readReceipts") +
+    row("Disappearing messages", "Default message timer.", "disappearingMessages",
+        ["Off","24 hours","7 days","90 days"]) +
+    action("Blocked contacts", "Manage blocked contacts.", "blocked"),
+
+lists: () => {
+    const lists = getData("cpChatCustomLists", []);
+
+    return section("CREATE A LIST") +
+    `<div class="panel">
+        <label>List name</label>
+        <input id="newListName" class="field" placeholder="Family, Friends, Work...">
+        <button class="primary" data-action="addList">Create list</button>
+    </div>` +
+    section("YOUR LISTS") +
+    (lists.length ? lists.map(item => `
+        <div class="item">
+            <div class="copy"><strong>${item.name}</strong></div>
+            <button class="danger" data-delete-list="${item.id}">Delete</button>
+        </div>
+    `).join("") : `<p class="note">No lists created yet.</p>`);
+},
+
+chats: () =>
+    section("DISPLAY") +
+    row("Theme", "Choose your app theme.", "theme",
+        ["System default","Light","Dark"]) +
+    row("Font size", "Choose chat text size.", "fontSize",
+        ["Small","Medium","Large"]) +
+    row("Enter is send", "Use Enter to send messages.", "enterToSend") +
+    row("Media visibility", "Show downloaded media where supported.", "mediaVisibility") +
+    section("CHAT HISTORY") +
+    action("Chat backup", "Back up your conversations.", "backup") +
+    action("Export chat", "Export a conversation.", "export"),
+
+appearance: () =>
+    section("THEME") +
+    row("App theme", "Choose your theme.", "theme",
+        ["System default","Light","Dark"]) +
+    row("Text size", "Adjust the app text size.", "fontSize",
+        ["Small","Medium","Large"]),
+
+events: () =>
+    section("EVENT MANAGEMENT") +
+    action("Open Events", "Create, view and manage events.", "events", "Open Events") +
+    `<p class="note">Events have their own dedicated page.</p>`,
+
+notifications: () =>
+    section("MESSAGES") +
+    row("Message notifications", "Private message alerts.", "messageNotifications") +
+    row("Message preview", "Show message text in notifications.", "messagePreview") +
+    section("GROUPS") +
+    row("Group notifications", "Group message alerts.", "groupNotifications") +
+    section("CALLS") +
+    row("Call notifications", "Incoming call alerts.", "callNotifications"),
+
+storage: () =>
+    section("STORAGE USAGE") +
+    `<div class="panel">
+        <strong>Browser storage estimate</strong>
+        <h2 id="storageValue">Calculating...</h2>
+        <button class="primary" data-action="refreshStorage">Refresh</button>
+    </div>` +
+    section("MEDIA AUTO-DOWNLOAD") +
+    row("Photos", "Automatically download photos.", "autoDownloadPhotos") +
+    row("Audio", "Automatically download audio.", "autoDownloadAudio") +
+    row("Videos", "Automatically download videos.", "autoDownloadVideos") +
+    row("Documents", "Automatically download documents.", "autoDownloadDocuments") +
+    section("NETWORK USAGE") +
+    `<div class="panel">
+        <h2 id="networkValue">Checking...</h2>
+        <button class="primary" data-action="refreshNetwork">Refresh usage</button>
+        <p class="note">This is browser-reported page usage, not total app network usage.</p>
+    </div>`,
+
+social: () => {
+    const data = getData("ChatoraSocialPages", {});
+
+    return section("SOCIAL PAGE LINKS") +
+    `<div class="panel">
+        <label>Facebook Page URL</label>
+        <input class="field" id="facebookPage"
+            value="${data.facebook || ""}"
+            placeholder="https://facebook.com/yourpage">
+
+        <label>Instagram URL</label>
+        <input class="field" id="instagramPage"
+            value="${data.instagram || ""}"
+            placeholder="https://instagram.com/yourpage">
+
+        <button class="primary" data-action="saveSocial">Save links</button>
+        <p class="note">You can save and open your social links here. Official account authorization will require Meta integration.</p>
+    </div>`;
+},
+
+accessibility: () =>
+    section("DISPLAY") +
+    row("High contrast", "Increase interface contrast.", "highContrast") +
+    row("Reduce motion", "Reduce interface animations.", "reduceMotion") +
+    row("Font size", "Adjust text size.", "fontSize",
+        ["Small","Medium","Large"]),
+
+language: () =>
+    section("LANGUAGE") +
+    `<div class="panel">
+        <label>Choose your language</label>
+        <select id="languageSelect" class="field">
+            ${languages.map(language =>
+                `<option ${prefs.appLanguage === language ? "selected" : ""}>${language}</option>`
+            ).join("")}
+        </select>
+        <button class="primary" data-action="saveLanguage">Save language</button>
+        <p class="note">The language preference is saved. Full translations must be added before the entire app can change languages.</p>
+    </div>`,
+
+help: () =>
+    section("HELP CENTRE") +
+    action("Account safety", "Learn how to protect your account.", "accountHelp") +
+    action("Premium plans", "Learn about Chatora Premium.", "premiumHelp") +
+    action("Privacy", "Learn about privacy settings.", "privacyHelp") +
+    section("FEEDBACK") +
+    `<div class="panel">
+        <label>Feedback type</label>
+        <select id="feedbackType" class="field">
+            <option>General feedback</option>
+            <option>Report a problem</option>
+            <option>Account support</option>
+            <option>Privacy concern</option>
+            <option>Feature suggestion</option>
+        </select>
+
+        <label>Your message</label>
+        <textarea id="feedbackMessage" class="field"
+            placeholder="Write your message..."></textarea>
+
+        <button class="primary" data-action="sendFeedback">Submit feedback</button>
+        <p id="feedbackStatus" class="note"></p>
+    </div>`,
+
+invite: () =>
+    section("INVITE FRIENDS") +
+    action("Invite a contact", "Share Chatora with friends.", "invite")
+};
+
+function openPage(page) {
+    currentPage = page;
+
+    home.classList.add("hidden");
+    detail.classList.remove("hidden");
+
+    title.textContent = page.charAt(0).toUpperCase() + page.slice(1);
+    detail.innerHTML = pages[page] ? pages[page]() : "<p class='note'>Coming soon.</p>";
+
+    bindControls();
+}
+
+function bindControls() {
+    document.querySelectorAll("[data-pref]").forEach(element => {
+        const key = element.dataset.pref;
+
+        if(element.type === "checkbox") {
+            element.checked = !!prefs[key];
+        } else {
+            element.value = prefs[key] || element.value;
+        }
+
+        element.onchange = () => {
+            prefs[key] = element.type === "checkbox"
+                ? element.checked
+                : element.value;
+
+            savePrefs();
+        };
+    });
+
+    document.querySelectorAll("[data-action]").forEach(button => {
+        button.onclick = () => runAction(button.dataset.action);
+    });
+}
+
+function runAction(action) {
+    if(action === "subscription" || action === "premiumHelp") {
+        location.href = "subscriptions.html";
+    }
+
+    else if(action === "events") {
+        location.href = "events.html";
+    }
+
+    else if(action === "addList") {
+        const name = $("#newListName").value.trim();
+
+        if(!name) return alert("Enter a list name.");
+
+        const lists = getData("cpChatCustomLists", []);
+        lists.push({id: Date.now(), name});
+
+        localStorage.setItem("cpChatCustomLists", JSON.stringify(lists));
+        openPage("lists");
+    }
+
+    else if(action === "saveLanguage") {
+        prefs.appLanguage = $("#languageSelect").value;
+        savePrefs();
+        $("#languageSummary").textContent = prefs.appLanguage;
+        alert("Language preference saved.");
+    }
+
+    else if(action === "saveSocial") {
+        localStorage.setItem("cpChatSocialPages", JSON.stringify({
+            facebook: $("#facebookPage").value.trim(),
+            instagram: $("#instagramPage").value.trim()
+        }));
+
+        alert("Social page links saved.");
+    }
+
+    else if(action === "sendFeedback") {
+        const message = $("#feedbackMessage").value.trim();
+
+        if(!message) return alert("Please write your feedback.");
+
+        const feedback = getData("ChatoraFeedback", []);
+
+        feedback.push({
+            type: $("#feedbackType").value,
+            message,
+            date: new Date().toISOString()
+        });
+
+        localStorage.setItem("cpChatFeedback", JSON.stringify(feedback));
+
+        $("#feedbackStatus").textContent =
+            "Feedback saved on this device. Backend submission will be connected later.";
+
+        $("#feedbackMessage").value = "";
+    }
+
+    else if(action === "refreshStorage") {
+        let bytes = 0;
+
+        for(let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            bytes += 2 * (key.length + localStorage.getItem(key).length);
+        }
+
+        $("#storageValue").textContent =
+            (bytes / 1024).toFixed(2) + " KB estimated";
+    }
+
+    else if(action === "refreshNetwork") {
+        let bytes = 0;
+
+        performance.getEntriesByType("resource").forEach(item => {
+            if(Number.isFinite(item.transferSize)) bytes += item.transferSize;
+        });
+
+        $("#networkValue").textContent =
+            bytes ? (bytes / 1024).toFixed(2) + " KB this page session"
+            : "Browser transfer information unavailable";
+    }
+
+    else if(action === "invite") {
+        const text = "Join me on Chatora!";
+
+        if(navigator.share) {
+            navigator.share({title: "Chatora", text}).catch(() => {});
+        } else {
+            alert(text);
+        }
+    }
+
+    else if(action === "backup" || action === "export") {
+        alert("This feature needs secure backend integration.");
+    }
+
+    else if(action === "linkDevice") {
+        alert("Secure device linking will be connected through the backend.");
+    }
+
+    else if(action === "blocked") {
+        alert("Blocked contact management will be connected to the contacts feature.");
+    }
+
+    else if(action === "changeNumber" || action === "accountInfo" ||
+            action === "deleteAccount") {
+        alert("This account feature requires secure backend verification.");
+    }
+
+    else if(action === "accountHelp") {
+        alert("Never share your password or verification code with anyone.");
+    }
+
+    else if(action === "privacyHelp") {
+        openPage("privacy");
+    }
+}
+
+document.querySelectorAll("[data-page]").forEach(button => {
+    button.onclick = () => openPage(button.dataset.page);
+});
+
+detail.addEventListener("click", event => {
+    const button = event.target.closest("[data-delete-list]");
+
+    if(button && confirm("Delete this list?")) {
+        const lists = getData("ChatoraCustomLists", [])
+            .filter(item => String(item.id) !== button.dataset.deleteList);
+
+        localStorage.setItem("ChatoraCustomLists", JSON.stringify(lists));
+        openPage("lists");
+    }
+});
+
+$("#backButton").onclick = () => {
+    if(currentPage !== "home") {
+        detail.classList.add("hidden");
+        home.classList.remove("hidden");
+        currentPage = "home";
+        title.textContent = "Settings";
+    } else {
+        location.href = "home.html";
+    }
+};
+
+$("#searchButton").onclick = () => {
+    search.classList.toggle("hidden");
+    if(!search.classList.contains("hidden")) search.focus();
+};
+
+search.oninput = () => {
+    const query = search.value.toLowerCase();
+
+    home.querySelectorAll(".menu-item").forEach(item => {
+        item.style.display = item.innerText.toLowerCase().includes(query)
+            ? "flex" : "none";
+    });
+};
+
+$("#profileName").textContent =
+    localStorage.getItem("profileName") || "Your profile";
+
+$("#profileInfo").textContent =
+    localStorage.getItem("profileUsername") ||
+    localStorage.getItem("profilePhone") ||
+    "Profile and account information";
+
+$("#avatar").textContent =
+    $("#profileName").textContent.charAt(0).toUpperCase();
+
+$("#languageSummary").textContent = prefs.appLanguage;
+
+savePrefs();
+
+})();
+</script>
 </body>
 </html>

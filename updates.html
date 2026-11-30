@@ -1,25 +1,1169 @@
-<!DOCTYPE html>
-<html>
+<!DOCTYPE html><html lang="en">
 <head>
-    <title>updates</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="top-bar">
-    <button id="backStatus">←</button>
-    <h2>updates</h2>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Updates - Chatora</title>
+<link rel="stylesheet" href="style.css"><style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    background:#080d11;
+    color:#fff;
+    font-family:Arial,sans-serif;
+}
+
+.updates-page{
+    max-width:700px;
+    min-height:100vh;
+    margin:auto;
+    padding-bottom:100px;
+}
+
+header{
+    height:75px;
+    padding:0 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position:relative;
+}
+
+header h2{
+    font-size:25px;
+    font-weight:600;
+}
+
+.header-actions{
+    display:flex;
+    gap:22px;
+}
+
+.icon{
+    border:0;
+    background:none;
+    color:white;
+    font-size:28px;
+    cursor:pointer;
+}
+
+.menu{
+    display:none;
+    position:absolute;
+    right:12px;
+    top:65px;
+    width:220px;
+    background:#20272c;
+    border-radius:12px;
+    overflow:hidden;
+    z-index:20;
+    box-shadow:0 8px 25px #0009;
+}
+
+.menu button{
+    display:block;
+    width:100%;
+    padding:16px;
+    text-align:left;
+    color:white;
+    background:none;
+    border:0;
+    font-size:15px;
+    cursor:pointer;
+}
+
+.menu button:hover{
+    background:#303940;
+}
+
+/* TABS */
+
+.tabs{
+    display:flex;
+    border-bottom:1px solid #263039;
+}
+
+.tab{
+    flex:1;
+    padding:17px;
+    background:none;
+    border:0;
+    color:#aab4bb;
+    font-size:16px;
+    cursor:pointer;
+    border-bottom:3px solid transparent;
+}
+
+.tab.active{
+    color:#fff;
+    border-color:#16a085;
+}
+
+/* CONTENT */
+
+.tab-content{
+    display:none;
+}
+
+.tab-content.active{
+    display:block;
+}
+
+.section-title{
+    font-size:20px;
+    margin:25px 20px 15px;
+}
+
+/* MY STATUS */
+
+.my-status{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding:15px 20px;
+    cursor:pointer;
+}
+
+.avatar-wrap{
+    position:relative;
+    width:65px;
+    height:65px;
+}
+
+.status-avatar{
+    width:65px;
+    height:65px;
+    border-radius:50%;
+    object-fit:cover;
+    background:#263238;
+}
+
+.add-badge{
+    position:absolute;
+    right:-2px;
+    bottom:-2px;
+    width:25px;
+    height:25px;
+    border-radius:50%;
+    background:#16a085;
+    color:white;
+    border:3px solid #080d11;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:18px;
+}
+
+.status-info h3{
+    font-size:17px;
+    margin:0 0 7px;
+}
+
+.status-info p{
+    margin:0;
+    color:#aab4bb;
+    font-size:14px;
+}
+
+.empty{
+    text-align:center;
+    color:#9ba5ac;
+    padding:35px 20px;
+    font-size:14px;
+}
+
+/* STATUS ITEMS */
+
+.status-item{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:13px 20px;
+    cursor:pointer;
+}
+
+.status-ring{
+    width:62px;
+    height:62px;
+    padding:3px;
+    border:3px solid #16a085;
+    border-radius:50%;
+}
+
+.status-ring img{
+    width:100%;
+    height:100%;
+    border-radius:50%;
+    object-fit:cover;
+}
+
+.status-item-info{
+    flex:1;
+}
+
+.status-item-info strong{
+    display:block;
+    margin-bottom:6px;
+}
+
+.status-item-info small{
+    color:#aab4bb;
+}
+
+/* CHANNELS */
+
+.channel-actions{
+    display:flex;
+    gap:12px;
+    padding:15px 20px;
+}
+
+.action-btn{
+    flex:1;
+    padding:14px 8px;
+    border:0;
+    border-radius:25px;
+    background:#16a085;
+    color:white;
+    font-size:14px;
+    cursor:pointer;
+}
+
+.action-btn.secondary{
+    background:#20272c;
+}
+
+.channel-search{
+    padding:10px 20px;
+}
+
+.channel-search input{
+    width:100%;
+    padding:14px;
+    border:0;
+    border-radius:25px;
+    outline:none;
+    background:#20272c;
+    color:white;
+    font-size:15px;
+}
+
+.channel-item{
+    display:flex;
+    align-items:center;
+    gap:13px;
+    padding:14px 20px;
+    border-bottom:1px solid #1b242b;
+}
+
+.channel-avatar{
+    width:55px;
+    height:55px;
+    border-radius:50%;
+    background:#263238;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    font-size:23px;
+}
+
+.channel-avatar img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.channel-info{
+    flex:1;
+    min-width:0;
+}
+
+.channel-info strong{
+    display:block;
+    margin-bottom:6px;
+}
+
+.channel-info p{
+    color:#aab4bb;
+    margin:0;
+    font-size:13px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.follow-btn{
+    border:0;
+    border-radius:20px;
+    padding:9px 16px;
+    background:#263b38;
+    color:#65d9b8;
+    cursor:pointer;
+}
+
+.follow-btn.following{
+    background:#303940;
+    color:white;
+}
+
+.channel-menu-btn{
+    border:0;
+    background:none;
+    color:white;
+    font-size:23px;
+    cursor:pointer;
+}
+
+/* FLOATING PLUS */
+
+.floating-plus{
+    position:fixed;
+    right:25px;
+    bottom:25px;
+    width:70px;
+    height:70px;
+    border:0;
+    border-radius:23px;
+    background:#16a085;
+    color:white;
+    font-size:35px;
+    cursor:pointer;
+    box-shadow:0 5px 18px #0008;
+    z-index:10;
+}
+
+/* MODALS */
+
+.modal-bg{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:#000b;
+    z-index:50;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+}
+
+.modal{
+    width:100%;
+    max-width:420px;
+    max-height:90vh;
+    overflow-y:auto;
+    background:#182127;
+    border-radius:18px;
+    padding:22px;
+}
+
+.modal-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:15px;
+}
+
+.modal-header h3{
+    margin:0;
+}
+
+.close-modal{
+    border:0;
+    background:none;
+    color:white;
+    font-size:25px;
+    cursor:pointer;
+}
+
+.modal input,
+.modal textarea,
+.modal select{
+    width:100%;
+    padding:13px;
+    margin:8px 0;
+    border-radius:9px;
+    border:1px solid #39434a;
+    background:#0b1116;
+    color:white;
+    outline:none;
+}
+
+.modal textarea{
+    min-height:100px;
+    resize:vertical;
+}
+
+.modal-button{
+    width:100%;
+    padding:14px;
+    border:0;
+    border-radius:25px;
+    background:#16a085;
+    color:white;
+    font-size:15px;
+    cursor:pointer;
+    margin-top:12px;
+}
+
+.secondary-button{
+    background:#303940;
+}
+
+.status-preview{
+    width:100%;
+    max-height:250px;
+    object-fit:contain;
+    margin-top:10px;
+    border-radius:10px;
+    display:none;
+}
+
+.viewer{
+    text-align:center;
+}
+
+.viewer img,
+.viewer video{
+    width:100%;
+    max-height:60vh;
+    object-fit:contain;
+    border-radius:12px;
+}
+
+.text-status{
+    padding:40px 15px;
+    font-size:24px;
+    overflow-wrap:anywhere;
+}
+
+.small-note{
+    color:#9ba5ac;
+    font-size:12px;
+    line-height:1.5;
+}
+
+</style></head><body><div class="updates-page"><!-- HEADER -->
+
+<header>
+    <h2>Updates</h2>
+
+    <div class="header-actions">
+        <button class="icon" id="searchBtn" title="Search">⌕</button>
+        <button class="icon" id="menuBtn" title="More options">⋮</button>
+    </div>
+
+    <div class="menu" id="moreMenu">
+        <button id="privacyBtn">Status privacy</button>
+        <button id="settingsBtn">Updates settings</button>
+        <button id="helpBtn">Help</button>
+    </div>
 </header>
-<div class="status-page">
-    <div class="my-status">
-        <img src="images/cp-logo.jpeg" class="status-pic">
-        <div>
-            <h3>My Status</h3>
-            <p>Tap to add status</p>
+
+<!-- TABS -->
+
+<div class="tabs">
+    <button class="tab active" data-tab="statusTab">Status</button>
+    <button class="tab" data-tab="channelsTab">Channels</button>
+</div>
+
+<!-- STATUS CONTENT -->
+
+<section class="tab-content active" id="statusTab">
+
+    <h3 class="section-title">Status</h3>
+
+    <div class="my-status" id="myStatusBtn">
+        <div class="avatar-wrap">
+            <img src="images/chatora-logo.jpeg"
+                 class="status-avatar"
+                 id="myAvatar">
+
+            <span class="add-badge">+</span>
+        </div>
+
+        <div class="status-info">
+            <h3>My status</h3>
+            <p id="myStatusText">Tap to add status</p>
         </div>
     </div>
-    <input type="file" id="statusInput" accept="image/*" hidden>
-    <div id="statusList"></div>
+
+    <h3 class="section-title">Recent updates</h3>
+
+    <div id="statusList">
+        <div class="empty">No recent updates yet.</div>
+    </div>
+
+</section>
+
+<!-- CHANNELS CONTENT -->
+
+<section class="tab-content" id="channelsTab">
+
+    <h3 class="section-title">Channels</h3>
+
+    <div class="channel-actions">
+        <button class="action-btn" id="createChannelBtn">
+            ＋ Create channel
+        </button>
+
+        <button class="action-btn secondary" id="myChannelsBtn">
+            My channels
+        </button>
+    </div>
+
+    <div class="channel-search">
+        <input type="search"
+               id="channelSearch"
+               placeholder="Search channels...">
+    </div>
+
+    <h3 class="section-title">Discover channels</h3>
+
+    <div id="channelList">
+        <div class="empty">
+            No channels available yet. Create one to get started.
+        </div>
+    </div>
+
+    <h3 class="section-title">Followed channels</h3>
+
+    <div id="followedChannels">
+        <div class="empty">
+            You haven't followed any channels yet.
+        </div>
+    </div>
+
+</section>
+
+</div><!-- FLOATING PLUS --><button class="floating-plus" id="floatingPlus" title="Create">
+    ＋
+</button><!-- GENERAL MODAL --><div class="modal-bg" id="modalBg">
+    <div class="modal">    <div class="modal-header">
+        <h3 id="modalTitle">Chatora</h3>
+        <button class="close-modal" id="closeModal">×</button>
+    </div>
+
+    <div id="modalContent"></div>
+
 </div>
-<script src="script.js"></script>
-</body>
+
+</div><script>
+/* =================================
+   CHATORA UPDATES
+================================= */
+
+const STATUS_KEY = "ChatoraMyStatuses";
+const CHANNEL_KEY = "ChatoraChannels";
+const FOLLOW_KEY = "ChatoraFollowedChannels";
+
+const modalBg = document.getElementById("modalBg");
+const modalContent = document.getElementById("modalContent");
+
+let selectedStatusFile = null;
+let currentStatusIndex = 0;
+
+/* SAFE STORAGE */
+
+function readStorage(key, fallback = []) {
+    try {
+        return JSON.parse(localStorage.getItem(key)) || fallback;
+    } catch {
+        return fallback;
+    }
+}
+
+function saveStorage(key, data) {
+    localStorage.setItem(key, JSON.stringify(data));
+}
+
+function escapeHTML(value) {
+    return String(value || "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    }[c]));
+}
+
+/* MODAL */
+
+function openModal(title, html) {
+    document.getElementById("modalTitle").textContent = title;
+    modalContent.innerHTML = html;
+    modalBg.style.display = "flex";
+}
+
+function closeModal() {
+    modalBg.style.display = "none";
+}
+
+document.getElementById("closeModal").onclick = closeModal;
+
+modalBg.addEventListener("click", e => {
+    if (e.target === modalBg) closeModal();
+});
+
+/* MENU */
+
+const menu = document.getElementById("moreMenu");
+
+document.getElementById("menuBtn").onclick = e => {
+    e.stopPropagation();
+
+    menu.style.display =
+        menu.style.display === "block" ? "none" : "block";
+};
+
+document.addEventListener("click", e => {
+    if (!e.target.closest("#menuBtn") &&
+        !e.target.closest("#moreMenu")) {
+        menu.style.display = "none";
+    }
+});
+
+/* TABS */
+
+document.querySelectorAll(".tab").forEach(button => {
+    button.onclick = () => {
+        document.querySelectorAll(".tab").forEach(tab =>
+            tab.classList.remove("active")
+        );
+
+        document.querySelectorAll(".tab-content").forEach(section =>
+            section.classList.remove("active")
+        );
+
+        button.classList.add("active");
+
+        document.getElementById(button.dataset.tab)
+            .classList.add("active");
+    };
+});
+
+/* SEARCH */
+
+document.getElementById("searchBtn").onclick = () => {
+    const channelsTab = document.getElementById("channelsTab");
+
+    if (!channelsTab.classList.contains("active")) {
+        document.querySelector('[data-tab="channelsTab"]').click();
+    }
+
+    document.getElementById("channelSearch").focus();
+};
+
+/* STATUS CREATION */
+
+document.getElementById("myStatusBtn").onclick = showStatusCreator;
+document.getElementById("floatingPlus").onclick = () => {
+    if (document.getElementById("channelsTab").classList.contains("active")) {
+        showCreateChannel();
+    } else {
+        showStatusCreator();
+    }
+};
+
+function showStatusCreator() {
+    selectedStatusFile = null;
+
+    openModal("Add status", `
+        <p>Share something with your contacts.</p>
+
+        <textarea id="statusText"
+            maxlength="700"
+            placeholder="Write a status..."></textarea>    <label>Select a photo or video</label>
+
+    <input type="file"
+        id="statusFile"
+        accept="image/*,video/*">
+
+    <img id="statusPreview" class="status-preview">
+
+    <p class="small-note">
+        Statuses created here are currently saved on this device.
+        Shared status delivery will require backend integration.
+    </p>
+
+    <button class="modal-button" id="postStatus">
+        Share status
+    </button>
+`);
+
+document.getElementById("statusFile").onchange = e => {
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    const allowed = ["image/", "video/"].some(type =>
+        file.type.startsWith(type)
+    );
+
+    if (!allowed) {
+        alert("Choose an image or video.");
+        e.target.value = "";
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert("Please choose a file smaller than 5MB for this local preview.");
+        e.target.value = "";
+        return;
+    }
+
+    selectedStatusFile = file;
+
+    const preview = document.getElementById("statusPreview");
+    preview.style.display = "block";
+    preview.src = URL.createObjectURL(file);
+};
+
+document.getElementById("postStatus").onclick = postStatus;
+
+}
+
+function postStatus() {
+const text = document.getElementById("statusText").value.trim();
+
+if (!text && !selectedStatusFile) {
+    alert("Write something or select a photo/video.");
+    return;
+}
+
+const statuses = readStorage(STATUS_KEY);
+
+const saveStatus = mediaData => {
+    statuses.unshift({
+        id: Date.now().toString(),
+        text,
+        media: mediaData,
+        type: selectedStatusFile
+            ? selectedStatusFile.type.startsWith("video/")
+                ? "video" : "image"
+            : "text",
+        createdAt: Date.now()
+    });
+
+    saveStorage(STATUS_KEY, statuses);
+    closeModal();
+    renderStatuses();
+};
+
+if (selectedStatusFile) {
+    const reader = new FileReader();
+
+    reader.onload = () => saveStatus(reader.result);
+    reader.onerror = () => alert("Could not read that file.");
+    reader.readAsDataURL(selectedStatusFile);
+} else {
+    saveStatus(null);
+}
+
+}
+
+/* RENDER MY STATUSES */
+
+function renderStatuses() {
+const statuses = readStorage(STATUS_KEY);
+const list = document.getElementById("statusList");
+
+if (!statuses.length) {
+    list.innerHTML = '<div class="empty">No recent updates yet.</div>';
+    document.getElementById("myStatusText").textContent =
+        "Tap to add status";
+    return;
+}
+
+document.getElementById("myStatusText").textContent =
+    statuses.length + " update(s)";
+
+list.innerHTML = statuses.map((status, index) => `
+    <div class="status-item" data-index="${index}">
+        <div class="status-ring">
+            <img src="${status.media && status.type === "image"
+                ? status.media
+                : "images/chatora-logo.jpeg"}">
+        </div>
+
+        <div class="status-item-info">
+            <strong>My status</strong>
+            <small>${new Date(status.createdAt).toLocaleString()}</small>
+        </div>
+
+        <button class="channel-menu-btn delete-status"
+                data-index="${index}" title="Delete status">⋮</button>
+    </div>
+`).join("");
+
+list.querySelectorAll(".status-item").forEach(item => {
+    item.onclick = e => {
+        if (e.target.closest(".delete-status")) return;
+        viewStatus(Number(item.dataset.index));
+    };
+});
+
+list.querySelectorAll(".delete-status").forEach(button => {
+    button.onclick = e => {
+        e.stopPropagation();
+
+        const index = Number(button.dataset.index);
+
+        if (confirm("Delete this status?")) {
+            const updated = readStorage(STATUS_KEY);
+            updated.splice(index, 1);
+            saveStorage(STATUS_KEY, updated);
+            renderStatuses();
+        }
+    };
+});
+
+}
+
+/* VIEW STATUS */
+
+function viewStatus(index) {
+const statuses = readStorage(STATUS_KEY);
+const status = statuses[index];
+
+if (!status) return;
+
+let content = "";
+
+if (status.type === "image") {
+    content = `<img src="${status.media}">`;
+} else if (status.type === "video") {
+    content = `<video src="${status.media}" controls autoplay></video>`;
+} else {
+    content = `<div class="text-status">${escapeHTML(status.text)}</div>`;
+}
+
+if (status.text && status.type !== "text") {
+    content += `<p>${escapeHTML(status.text)}</p>`;
+}
+
+openModal("My status", `
+    <div class="viewer">${content}</div>
+    <p class="small-note">
+        ${new Date(status.createdAt).toLocaleString()}
+    </p>
+    <button class="modal-button secondary-button" id="deleteViewedStatus">
+        Delete status
+    </button>
+`);
+
+document.getElementById("deleteViewedStatus").onclick = () => {
+    if (!confirm("Delete this status?")) return;
+
+    const updated = readStorage(STATUS_KEY);
+    updated.splice(index, 1);
+    saveStorage(STATUS_KEY, updated);
+
+    closeModal();
+    renderStatuses();
+};
+
+}
+
+/* STATUS PRIVACY */
+
+document.getElementById("privacyBtn").onclick = () => {
+openModal("Status privacy", `
+<p>Who can see your status?</p>
+
+    <label>
+        <input type="radio" name="privacy" value="contacts">
+        My contacts
+    </label><br><br>
+
+    <label>
+        <input type="radio" name="privacy" value="except">
+        My contacts except...
+    </label><br><br>
+
+    <label>
+        <input type="radio" name="privacy" value="only">
+        Only share with...
+    </label>
+
+    <button class="modal-button" id="savePrivacy">
+        Save
+    </button>
+`);
+
+const saved = localStorage.getItem("ChatoraStatusPrivacy") || "contacts";
+
+document.querySelector(
+    `input[name="privacy"][value="${saved}"]`
+).checked = true;
+
+document.getElementById("savePrivacy").onclick = () => {
+    const selected = document.querySelector(
+        'input[name="privacy"]:checked'
+    );
+
+    if (!selected) return;
+
+    localStorage.setItem("cpChatStatusPrivacy", selected.value);
+    closeModal();
+    alert("Privacy preference saved on this device.");
+};
+
+};
+
+/* UPDATE SETTINGS */
+
+document.getElementById("settingsBtn").onclick = () => {
+openModal("Updates settings", `
+<p>Chatora Updates settings</p>
+
+    <label>
+        <input type="checkbox" id="statusNotifications">
+        Status notifications
+    </label><br><br>
+
+    <label>
+        <input type="checkbox" id="channelNotifications">
+        Channel notifications
+    </label>
+
+    <button class="modal-button" id="saveUpdateSettings">
+        Save settings
+    </button>
+`);
+
+document.getElementById("statusNotifications").checked =
+    localStorage.getItem("ChatoraStatusNotifications") !== "false";
+
+document.getElementById("channelNotifications").checked =
+    localStorage.getItem("ChatoraChannelNotifications") !== "false";
+
+document.getElementById("saveUpdateSettings").onclick = () => {
+    localStorage.setItem(
+        "cpStatusNotifications",
+        document.getElementById("statusNotifications").checked
+    );
+
+    localStorage.setItem(
+        "cpChannelNotifications",
+        document.getElementById("channelNotifications").checked
+    );
+
+    closeModal();
+    alert("Settings saved.");
+};
+
+};
+
+/* HELP */
+
+document.getElementById("helpBtn").onclick = () => {
+openModal("Updates help", `
+<p><strong>Status</strong></p>
+<p>Share text, photos and videos as temporary updates.</p>
+
+    <p><strong>Channels</strong></p>
+    <p>Create a channel to share announcements and updates with followers.</p>
+
+    <p class="small-note">
+        This frontend currently stores your updates and channels
+        in your browser. Multi-user sharing and notifications
+        are not connected yet.
+    </p>
+`);
+
+};
+
+/* CHANNELS */
+
+function showCreateChannel() {
+openModal("Create channel", `
+<input id="channelName" maxlength="50"
+placeholder="Channel name">
+
+    <textarea id="channelDescription"
+              maxlength="250"
+              placeholder="Describe your channel"></textarea>
+
+    <button class="modal-button" id="saveChannel">
+        Create channel
+    </button>
+`);
+
+document.getElementById("saveChannel").onclick = () => {
+    const name = document.getElementById("channelName").value.trim();
+    const description =
+        document.getElementById("channelDescription").value.trim();
+
+    if (!name) {
+        alert("Enter a channel name.");
+        return;
+    }
+
+    const channels = readStorage(CHANNEL_KEY);
+
+    channels.unshift({
+        id: Date.now().toString(),
+        name,
+        description,
+        owner: localStorage.getItem("profileName") || "Me",
+        createdAt: Date.now()
+    });
+
+    saveStorage(CHANNEL_KEY, channels);
+
+    closeModal();
+    renderChannels();
+
+    alert("Channel created on this device.");
+};
+
+}
+
+/* RENDER CHANNELS */
+
+function renderChannels() {
+const channels = readStorage(CHANNEL_KEY);
+const followed = readStorage(FOLLOW_KEY);
+
+const discover = document.getElementById("channelList");
+const following = document.getElementById("followedChannels");
+
+if (!channels.length) {
+    discover.innerHTML =
+        '<div class="empty">No channels available yet. Create one to get started.</div>';
+} else {
+    discover.innerHTML = channels.map(channel => `
+        <div class="channel-item">
+            <div class="channel-avatar">📢</div>
+
+            <div class="channel-info">
+                <strong>${escapeHTML(channel.name)}</strong>
+                <p>${escapeHTML(channel.description || "Chatora channel")}</p>
+            </div>
+
+            <button class="follow-btn ${followed.includes(channel.id) ? "following" : ""}"
+                    data-id="${escapeHTML(channel.id)}">
+                ${followed.includes(channel.id) ? "Following" : "Follow"}
+            </button>
+        </div>
+    `).join("");
+}
+
+const followedChannels = channels.filter(channel =>
+    followed.includes(channel.id)
+);
+
+if (!followedChannels.length) {
+    following.innerHTML =
+        '<div class="empty">You haven\'t followed any channels yet.</div>';
+} else {
+    following.innerHTML = followedChannels.map(channel => `
+        <div class="channel-item">
+            <div class="channel-avatar">📢</div>
+
+            <div class="channel-info">
+                <strong>${escapeHTML(channel.name)}</strong>
+                <p>${escapeHTML(channel.description || "Chatora channel")}</p>
+            </div>
+
+            <button class="follow-btn following"
+                    data-id="${escapeHTML(channel.id)}">
+                Following
+            </button>
+        </div>
+    `).join("");
+}
+
+document.querySelectorAll(".follow-btn").forEach(button => {
+    button.onclick = () => toggleFollow(button.dataset.id);
+});
+
+}
+
+/* FOLLOW / UNFOLLOW */
+
+function toggleFollow(id) {
+let followed = readStorage(FOLLOW_KEY);
+
+if (followed.includes(id)) {
+    followed = followed.filter(item => item !== id);
+} else {
+    followed.push(id);
+}
+
+saveStorage(FOLLOW_KEY, followed);
+renderChannels();
+
+}
+
+/* MY CHANNELS */
+
+document.getElementById("myChannelsBtn").onclick = () => {
+const channels = readStorage(CHANNEL_KEY);
+const myName = localStorage.getItem("profileName") || "Me";
+
+const mine = channels.filter(channel => channel.owner === myName);
+
+if (!mine.length) {
+    openModal("My channels", `
+        <p>You haven't created any channels yet.</p>
+        <button class="modal-button" id="createFromMine">
+            Create channel
+        </button>
+    `);
+
+    document.getElementById("createFromMine").onclick = showCreateChannel;
+    return;
+}
+
+openModal("My channels", `
+    ${mine.map(channel => `
+        <div style="padding:12px 0;border-bottom:1px solid #303940">
+            <strong>${escapeHTML(channel.name)}</strong>
+            <p class="small-note">${escapeHTML(channel.description)}</p>
+            <button class="modal-button secondary-button"
+                    onclick="deleteChannel('${escapeHTML(channel.id)}')">
+                Delete channel
+            </button>
+        </div>
+    `).join("")}
+`);
+
+};
+
+function deleteChannel(id) {
+if (!confirm("Delete this channel?")) return;
+
+const channels = readStorage(CHANNEL_KEY)
+    .filter(channel => channel.id !== id);
+
+const followed = readStorage(FOLLOW_KEY)
+    .filter(channelId => channelId !== id);
+
+saveStorage(CHANNEL_KEY, channels);
+saveStorage(FOLLOW_KEY, followed);
+
+closeModal();
+renderChannels();
+
+}
+
+/* CHANNEL SEARCH */
+
+document.getElementById("channelSearch").addEventListener("input", e => {
+const term = e.target.value.toLowerCase();
+
+document.querySelectorAll("#channelList .channel-item").forEach(item => {
+    item.style.display =
+        item.textContent.toLowerCase().includes(term) ? "flex" : "none";
+});
+
+});
+
+/* INITIALIZE */
+
+renderStatuses();
+renderChannels();
+
+</script></body>
 </html>

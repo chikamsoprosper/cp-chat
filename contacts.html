@@ -1,22 +1,342 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contacts - CP Chat</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contacts - Chatora</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#fff;color:#222}
+header{background:#075e54;color:white;padding:16px;display:flex;gap:15px;align-items:center;position:sticky;top:0}
+header button{background:none;border:0;color:white;font-size:23px;cursor:pointer}
+.title{flex:1}
+.title h2{margin:0;font-size:19px}
+.title p{font-size:12px;margin:5px 0 0}
+.actions{padding:12px}
+.action{padding:14px;cursor:pointer;border-bottom:1px solid #eee}
+.action strong{display:block}
+.action small{color:#777}
+.section{padding:16px 15px 7px;color:#777;font-size:13px;font-weight:bold}
+.search{padding:10px 15px}
+.search input{width:100%;padding:13px;border:0;background:#f1f3f3;border-radius:25px;font-size:14px}
+.card{display:flex;align-items:center;gap:12px;padding:13px 15px;border-bottom:1px solid #eee}
+.photo{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#eee}
+.details{flex:1;min-width:0}
+.details h3{margin:0 0 5px;font-size:15px}
+.details p{margin:0;color:#777;font-size:12px;overflow-wrap:anywhere}
+.card button{border:0;border-radius:20px;padding:9px 13px;background:#075e54;color:white;cursor:pointer}
+.invite{background:#16804a!important}
+.state{text-align:center;padding:25px;color:#777;font-size:14px}
+.hidden{display:none}
+</style>
 </head>
 <body>
-<div class="contacts-page">
-    <div class="top-bar">
-        <button id="backHome">⬅</button>
-        <h2>Contacts</h2>
-    </div>
-	<input type="text" id="searchUser" placeholder="Search contacts...">
-<div id="userList"></div>
-    <div id="userList"></div>
+
+<header>
+<button onclick="location.href='home.html'">←</button>
+<div class="title">
+<h2>Select Contact</h2>
+<p id="count">Loading...</p>
 </div>
-<button id="addContactBtn" class="floating-btn">➕</button>
-<script src="script.js"></script>
+<button id="refresh">↻</button>
+</header>
+
+<div class="actions">
+<div class="action" onclick="location.href='addcontact.html'">
+<strong>＋ New contact</strong>
+<small>Add a phone number</small>
+</div>
+
+<div class="action" id="importButton">
+<strong>📱 Import phone contacts</strong>
+<small>Select a contact file (.vcf) from your phone</small>
+</div>
+
+<input type="file" id="vcfInput" accept=".vcf,text/vcard" class="hidden">
+</div>
+
+<div class="search">
+<input type="search" id="search" placeholder="Search contacts...">
+</div>
+
+<div class="section">CONTACTS ON CHATORA</div>
+<div id="registeredList">
+<div class="state">Loading contacts...</div>
+</div>
+
+<div class="section">PHONE CONTACTS TO INVITE</div>
+<div id="inviteList">
+<div class="state">Import a phone contact file to see invitations here.</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+const API =
+location.hostname === "localhost" ||
+location.hostname === "127.0.0.1"
+? "http://localhost:3000"
+: "https://cp-chat.onrender.com";
+
+const SAVED_KEY = "ChatoraSavedContacts";
+const PHONE_KEY = "ChatoraImportedPhoneContacts";
+
+const registeredList = document.getElementById("registeredList");
+const inviteList = document.getElementById("inviteList");
+const count = document.getElementById("count");
+const search = document.getElementById("search");
+
+let registeredUsers = [];
+let phoneContacts = [];
+
+function readStorage(key){
+try{return JSON.parse(localStorage.getItem(key) || "[]");}
+catch(e){return [];}
+}
+
+function normalizePhone(value){
+let digits = String(value || "").replace(/\D/g,"");
+if(digits.startsWith("00")) digits = digits.slice(2);
+return digits;
+}
+
+function showState(container,text){
+container.innerHTML = "";
+const div = document.createElement("div");
+div.className = "state";
+div.textContent = text;
+container.appendChild(div);
+}
+
+function makeCard(name,subtitle,buttonText,buttonClass,action){
+const card = document.createElement("div");
+card.className = "card";
+
+const image = document.createElement("img");
+image.className = "photo";
+image.src = "images/chatora-logo.jpeg";
+image.alt = "";
+
+const details = document.createElement("div");
+details.className = "details";
+
+const heading = document.createElement("h3");
+heading.textContent = name;
+
+const paragraph = document.createElement("p");
+paragraph.textContent = subtitle;
+
+details.appendChild(heading);
+details.appendChild(paragraph);
+
+const button = document.createElement("button");
+button.textContent = buttonText;
+if(buttonClass) button.className = buttonClass;
+button.addEventListener("click",action);
+
+card.appendChild(image);
+card.appendChild(details);
+card.appendChild(button);
+
+return card;
+}
+
+function openChat(user){
+const id = user._id || user.id || user.userId;
+if(!id) return alert("This user's account ID is missing.");
+
+localStorage.setItem("chatUserId",String(id));
+localStorage.setItem("chatName",user.name || "Chatora Chat User");
+localStorage.setItem("chatUsername",user.username || "");
+localStorage.setItem("chatPhone",user.phone || "");
+
+location.href = "chat.html";
+}
+
+function invitePerson(contact){
+const text = "Hi " + contact.name +
+"! Join me on Chatora so we can chat there.";
+
+if(navigator.share){
+navigator.share({title:"Join Chatora",text:text})
+.catch(()=>{});
+}else if(navigator.clipboard){
+navigator.clipboard.writeText(text)
+.then(()=>alert("Invitation copied. You can now share it."))
+.catch(()=>alert(text));
+}else{
+alert(text);
+}
+}
+
+function displayContacts(){
+const query = search.value.trim().toLowerCase();
+
+const saved = readStorage(SAVED_KEY);
+
+const savedIds = new Set(saved.map(c=>String(c.userId || c.id)));
+
+const registered = registeredUsers.filter(user=>{
+const id = String(user._id || user.id || "");
+const text = [
+user.name,user.username,user.phone
+].join(" ").toLowerCase();
+
+return !query || text.includes(query);
+});
+
+registeredList.innerHTML = "";
+
+if(!registered.length){
+showState(registeredList,"No registered Chatora users found.");
+}else{
+registered.forEach(user=>{
+const id = String(user._id || user.id || "");
+
+const card = makeCard(
+user.name || user.phone || "Chatora User",
+(user.username ? "@" + String(user.username).replace(/^@/,"") : user.phone || "") +
+(savedIds.has(id) ? " • Saved contact" : ""),
+"Message",
+"",
+()=>openChat(user)
+);
+
+registeredList.appendChild(card);
+});
+}
+
+const registeredPhones = new Set(
+registeredUsers.map(user=>normalizePhone(user.phone)).filter(Boolean)
+);
+
+const invitations = phoneContacts.filter(contact=>{
+const phone = normalizePhone(contact.phone);
+const text = [contact.name,contact.phone].join(" ").toLowerCase();
+
+return phone &&
+!registeredPhones.has(phone) &&
+(!query || text.includes(query));
+});
+
+inviteList.innerHTML = "";
+
+if(!invitations.length){
+showState(inviteList,"No unregistered imported phone contacts to invite.");
+}else{
+invitations.forEach(contact=>{
+inviteList.appendChild(makeCard(
+contact.name || "Phone contact",
+contact.phone,
+"Invite",
+"invite",
+()=>invitePerson(contact)
+));
+});
+}
+
+count.textContent = registeredUsers.length + " registered users";
+}
+
+async function loadContacts(){
+const token = localStorage.getItem("ChatoraToken");
+
+if(!token){
+location.href = "login.html";
+return;
+}
+
+showState(registeredList,"Loading registered users...");
+
+try{
+const response = await fetch(API + "/users",{
+headers:{"Authorization":"Bearer " + token}
+});
+
+const data = await response.json();
+
+if(!response.ok){
+throw new Error(data.message || "Unable to load users.");
+}
+
+const myId = localStorage.getItem("cpChatUserId");
+const users = Array.isArray(data) ? data : (data.users || []);
+
+registeredUsers = users.filter(user=>{
+const id = String(user._id || user.id || "");
+return id && id !== String(myId);
+});
+
+phoneContacts = readStorage(PHONE_KEY);
+displayContacts();
+
+}catch(error){
+console.error(error);
+showState(registeredList,error.message || "Unable to load contacts.");
+count.textContent = "Contacts unavailable";
+}
+}
+
+function parseVcf(text){
+const contacts = [];
+const blocks = text.split(/END:VCARD/i);
+
+blocks.forEach(block=>{
+const nameMatch = block.match(/^FN(?:;[^:]*)?:(.*)$/im);
+const phoneMatch = block.match(/^TEL(?:;[^:]*)?:(.*)$/im);
+
+if(phoneMatch){
+contacts.push({
+name:nameMatch ? nameMatch[1].trim() : "Phone contact",
+phone:phoneMatch[1].trim()
+});
+}
+});
+
+return contacts;
+}
+
+document.getElementById("importButton").onclick = function(){
+document.getElementById("vcfInput").click();
+};
+
+document.getElementById("vcfInput").addEventListener("change",function(){
+const file = this.files && this.files[0];
+if(!file) return;
+
+const reader = new FileReader();
+
+reader.onload = function(){
+const imported = parseVcf(String(reader.result || ""));
+const existing = readStorage(PHONE_KEY);
+
+const combined = existing.slice();
+
+imported.forEach(contact=>{
+const phone = normalizePhone(contact.phone);
+if(phone && !combined.some(c=>normalizePhone(c.phone) === phone)){
+combined.push(contact);
+}
+});
+
+localStorage.setItem(PHONE_KEY,JSON.stringify(combined));
+phoneContacts = combined;
+displayContacts();
+
+alert(imported.length + " contact entries read from the selected file.");
+};
+
+reader.readAsText(file);
+this.value = "";
+});
+
+search.addEventListener("input",displayContacts);
+document.getElementById("refresh").onclick = loadContacts;
+
+loadContacts();
+})();
+</script>
+
 </body>
 </html>

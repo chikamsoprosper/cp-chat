@@ -1,23 +1,263 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CP Chat - Login</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatora - Login</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
 <div class="login-container">
-    <img src="images/cp-logo.jpeg" alt="CP Chat Logo">
+
+    <img src="images/chatora-logo.jpeg" alt="Chatora Logo">
+
     <h1>Welcome Back</h1>
-    <input type="email" id="email" placeholder="Email">
-    <input type="password" id="password" placeholder="Password">
-    <button id="loginBtn">Login</button>
+    <p>Login to your Chatora account</p>
+
+    <select id="countryCode">
+        <option value="+234" selected>Nigeria (+234)</option>
+        <option value="+233">Ghana (+233)</option>
+        <option value="+254">Kenya (+254)</option>
+        <option value="+27">South Africa (+27)</option>
+        <option value="+44">United Kingdom (+44)</option>
+        <option value="+1">United States (+1)</option>
+        <option value="+91">India (+91)</option>
+        <option value="+92">Pakistan (+92)</option>
+        <option value="+353">Ireland (+353)</option>
+        <option value="+93">Afghanistan (+93)</option>
+        <option value="+64">New Zealand (+64)</option>
+        <option value="+963">Syria (+963)</option>
+        <option value="+886">Taiwan (+886)</option>
+        <option value="+992">Tajikistan (+992)</option>
+        <option value="+255">Tanzania (+255)</option>
+        <option value="+66">Thailand (+66)</option>
+        <option value="+670">Timor-Leste (+670)</option>
+        <option value="+228">Togo (+228)</option>
+        <option value="+690">Tokelau (+690)</option>
+        <option value="+676">Tonga (+676)</option>
+        <option value="+216">Tunisia (+216)</option>
+        <option value="+1">Trinidad and Tobago (+1)</option>
+        <option value="+90">Turkey (+90)</option>
+        <option value="+256">Uganda (+256)</option>
+        <option value="+380">Ukraine (+380)</option>
+        <option value="+971">United Arab Emirates (+971)</option>
+        <option value="+993">Turkmenistan (+993)</option>
+        <option value="+688">Tuvalu (+688)</option>
+        <option value="+260">Zambia (+260)</option>
+        <option value="+263">Zimbabwe (+263)</option>
+        <option value="+967">Yemen (+967)</option>
+        <option value="+379">Vatican City (+379)</option>
+        <option value="+58">Venezuela (+58)</option>
+        <option value="+84">Vietnam (+84)</option>
+        <option value="+681">Wallis and Futuna (+681)</option>
+        <option value="+1">U.S. Virgin Islands (+1)</option>
+        <option value="+998">Uzbekistan (+998)</option>
+        <option value="+678">Vanuatu (+678)</option>
+        <option value="+598">Uruguay (+598)</option>
+    </select>
+
+    <input
+        type="tel"
+        id="loginPhone"
+        placeholder="Phone number"
+        autocomplete="tel"
+    >
+
+    <button type="button" id="loginBtn">Continue</button>
+
+    <p id="loginMessage"></p>
+
+    <div id="verificationOptions" style="display:none;">
+
+        <h3>Verify Your Login</h3>
+
+        <p>Choose how you want to receive your verification code:</p>
+
+        <button type="button" id="smsLoginBtn">
+            📱 Login through SMS
+        </button>
+
+        <button type="button" id="voiceLoginBtn">
+            📞 Login through Voice Call
+        </button>
+
+        <input
+            type="text"
+            id="loginCode"
+            placeholder="Enter 6-digit verification code"
+            inputmode="numeric"
+            maxlength="6"
+            autocomplete="one-time-code"
+        >
+
+        <button type="button" id="verifyLoginBtn">
+            Verify and Login
+        </button>
+
+        <p id="verificationMessage"></p>
+
+    </div>
+
     <p>
         Don't have an account?
         <a href="signup.html">Sign Up</a>
     </p>
+
 </div>
+
+<script>
+const API_URL = "https://cp-chat.onrender.com";
+
+const loginBtn = document.getElementById("loginBtn");
+const smsLoginBtn = document.getElementById("smsLoginBtn");
+const voiceLoginBtn = document.getElementById("voiceLoginBtn");
+const verifyLoginBtn = document.getElementById("verifyLoginBtn");
+
+const loginMessage = document.getElementById("loginMessage");
+const verificationMessage = document.getElementById("verificationMessage");
+const verificationOptions = document.getElementById("verificationOptions");
+
+let loginPhoneNumber = "";
+
+loginBtn.addEventListener("click", function () {
+
+    const countryCode = document.getElementById("countryCode").value;
+
+    let phone = document.getElementById("loginPhone").value.trim();
+
+    if (!phone) {
+        loginMessage.textContent = "Please enter your phone number.";
+        return;
+    }
+
+    phone = phone.replace(/[\s()-]/g, "");
+
+    if (phone.startsWith("0")) {
+        phone = phone.substring(1);
+    }
+
+    if (!/^\d+$/.test(phone)) {
+        loginMessage.textContent = "Please enter a valid phone number.";
+        return;
+    }
+
+    loginPhoneNumber = countryCode + phone;
+
+    loginMessage.textContent = "Select how you want to receive your login code.";
+
+    verificationOptions.style.display = "block";
+});
+
+async function requestLoginCode(method) {
+
+    if (!loginPhoneNumber) {
+        verificationMessage.textContent = "Enter your phone number first.";
+        return;
+    }
+
+    verificationMessage.textContent = "Requesting login code...";
+
+    try {
+
+        const response = await fetch(API_URL + "/auth/login/request-code", {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                phone: loginPhoneNumber,
+                method: method
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not send login code.");
+        }
+
+        verificationMessage.textContent =
+            data.message || "Login code sent successfully.";
+
+    } catch (error) {
+
+        verificationMessage.textContent = error.message;
+
+    }
+}
+
+smsLoginBtn.addEventListener("click", function () {
+    requestLoginCode("sms");
+});
+
+voiceLoginBtn.addEventListener("click", function () {
+    requestLoginCode("voice");
+});
+
+verifyLoginBtn.addEventListener("click", async function () {
+
+    const code = document.getElementById("loginCode").value.trim();
+
+    if (!/^\d{6}$/.test(code)) {
+        verificationMessage.textContent = "Enter your six-digit code.";
+        return;
+    }
+
+    verificationMessage.textContent = "Verifying your login...";
+
+    try {
+
+        const response = await fetch(API_URL + "/auth/login/verify-code", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                phone: loginPhoneNumber,
+                code: code
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Login verification failed.");
+        }
+
+        if (!data.token) {
+            throw new Error("The server did not return a login token.");
+        }
+
+        localStorage.setItem("chatoraToken", data.token);
+
+        if (data.user) {
+            localStorage.setItem(
+                "chatoraUser",
+                JSON.stringify(data.user)
+            );
+        }
+
+        verificationMessage.textContent = "Login successful!";
+
+        window.location.href = "home.html";
+
+    } catch (error) {
+
+        verificationMessage.textContent = error.message;
+
+    }
+
+});
+</script>
+
 <script src="script.js"></script>
+
 </body>
 </html>
