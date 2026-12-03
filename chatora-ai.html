@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chatora AI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #0b141a;
+    color: white;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    background: #202c33;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+header button {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+header img {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.header-info h2 {
+    font-size: 18px;
+}
+
+.header-info p {
+    color: #25d366;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px;
+}
+
+.welcome {
+    text-align: center;
+    margin: 35px 0 25px;
+}
+
+.welcome img {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.welcome h2 {
+    margin: 12px 0 8px;
+}
+
+.welcome p {
+    color: #aebac1;
+    font-size: 14px;
+}
+
+.message {
+    max-width: 85%;
+    padding: 12px;
+    margin: 12px 0;
+    border-radius: 12px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.user-message {
+    background: #005c4b;
+    margin-left: auto;
+}
+
+.ai-message {
+    background: #202c33;
+    margin-right: auto;
+}
+
+footer {
+    background: #202c33;
+    padding: 12px;
+    display: flex;
+    gap: 8px;
+}
+
+footer input {
+    flex: 1;
+    padding: 13px;
+    border: none;
+    outline: none;
+    border-radius: 25px;
+    background: #2a3942;
+    color: white;
+    font-size: 15px;
+}
+
+footer button {
+    background: #25d366;
+    color: #071b14;
+    border: none;
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.note {
+    text-align: center;
+    color: #8696a0;
+    font-size: 11px;
+    padding: 8px;
+    background: #202c33;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <button onclick="history.back()" title="Go back">‹</button>
+
+    <img src="images/chatora-ai-logo.jpeg" alt="Chatora AI">
+
+    <div class="header-info">
+        <h2>Chatora AI</h2>
+        <p>Your intelligent assistant</p>
+    </div>
+</header>
+
+<main id="chatArea">
+
+    <div class="welcome">
+        <img src="images/chatora-ai-logo.jpeg" alt="Chatora AI">
+        <h2>Welcome to Chatora AI</h2>
+        <p>Your assistant inside Chatora.</p>
+    </div>
+
+    <div class="message ai-message">
+        Hello! 👋 I'm Chatora AI.
+
+        What would you like help with today?
+    </div>
+
+</main>
+
+<footer>
+    <input
+        type="text"
+        id="userInput"
+        placeholder="Ask Chatora AI something..."
+        autocomplete="off"
+    >
+
+    <button id="sendButton" title="Send message">➤</button>
+</footer>
+
+<div class="note">
+    Chatora AI preview — intelligent AI responses will require backend integration.
+</div>
+
+<script>
+const input = document.getElementById("userInput");
+const sendButton = document.getElementById("sendButton");
+const chatArea = document.getElementById("chatArea");
+
+function sendMessage() {
+    const message = input.value.trim();
+
+    if (message === "") return;
+
+    const userMessage = document.createElement("div");
+    userMessage.className = "message user-message";
+    userMessage.textContent = message;
+
+    chatArea.appendChild(userMessage);
+    input.value = "";
+
+    const reply = document.createElement("div");
+    reply.className = "message ai-message";
+    reply.textContent =
+        "Thanks for your message! The Chatora AI interface is working. " +
+        "Its real AI response system still needs to be connected.";
+
+    chatArea.appendChild(reply);
+
+    chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+sendButton.addEventListener("click", sendMessage);
+
+input.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+});
+</script>
+
+</body>
+</html>

@@ -163,7 +163,7 @@ const currentPage = location.pathname.split("/").pop();
 
 if (
     protectedPages.includes(currentPage) &&
-    !localStorage.getItem("ChatoraToken")
+    !localStorage.getItem("chatoraToken")
 ) {
     openChatoraPage("login.html");
 }
@@ -538,7 +538,7 @@ async function loadRealUsers() {
     const token = localStorage.getItem("chatoraToken");
 
     if (!token) {
-        openCPPage("login.html");
+        openChatoraPage("login.html");
         return;
     }
 
@@ -557,11 +557,11 @@ async function loadRealUsers() {
             throw new Error(data.message || "Could not load contacts.");
         }
 
-        window.cpChatUsers = Array.isArray(data)
+        window.ChatoraUsers = Array.isArray(data)
             ? data
             : data.users || [];
 
-        displayUsers(window.cpChatUsers);
+        displayUsers(window.ChatoraUsers);
 
     } catch (error) {
         console.error(error);
@@ -617,7 +617,7 @@ function displayUsers(list) {
             localStorage.setItem("chatName", user.name || "Chatora User");
             localStorage.setItem("chatUsername", user.username || "");
 
-            openCPPage("chat.html");
+            openChatoraPage("chat.html");
         }
 
         card.addEventListener("click", openConversation);
@@ -637,7 +637,7 @@ if (searchUser) {
     searchUser.addEventListener("input", function () {
         const search = this.value.toLowerCase();
 
-        const filtered = window.cpChatUsers.filter(function (user) {
+        const filtered = window.ChatoraUsers.filter(function (user) {
             return (
                 (user.name || "").toLowerCase().includes(search) ||
                 (user.username || "").toLowerCase().includes(search) ||
@@ -678,7 +678,7 @@ if (saveProfileBtn) {
 
             reader.readAsDataURL(profileImage.files[0]);
         } else {
-            openCPPage("profile.html");
+            openChatoraPage("profile.html");
         }
     });
 }
@@ -713,7 +713,7 @@ connectButton("notificationsBtn", "notifications.html");
 connectButton("aboutBtn", "about.html");
 connectButton("privacyBtn", "privacy.html");
 connectButton("callsNavBtn", "calls.html");
-connectButton("contactsNavBtn", "contacts.html");
+connectButton("contactsNavBtn", "communities.html");
 connectButton("updatesBtn", "updates.html");
 
 
@@ -1145,126 +1145,18 @@ function refreshHistoryIndexes() {
 
 
 // ========================================
-// 28. SIGNUP
+// 28–30. AUTHENTICATION HANDLED BY LOGIN
+// AND SIGNUP PAGES
 // ========================================
 
-const signupBtn = document.getElementById("signupBtn");
-
-if (signupBtn) {
-    signupBtn.addEventListener("click", async function (event) {
-        event.preventDefault();
-
-        const name = document.getElementById("signupName")?.value.trim();
-        const phone = document.getElementById("signupPhone")?.value.trim();
-        const email = document.getElementById("signupEmail")?.value.trim();
-        const password = document.getElementById("signupPassword")?.value;
-        const message = document.getElementById("signupMessage");
-
-        if (!name || !phone || !email || !password) {
-            if (message) message.textContent = "Please fill in all fields.";
-            return;
-        }
-
-        signupBtn.disabled = true;
-        signupBtn.textContent = "Creating account...";
-
-        try {
-            const response = await fetch(getBackendURL() + "/signup", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ name, phone, email, password })
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Signup failed.");
-            }
-
-            localStorage.setItem("pendingVerificationEmail", email);
-
-            if (message) {
-                message.textContent =
-                    data.message || "Account created. Please verify your email.";
-            }
-
-            const options = document.getElementById("verificationOptions");
-
-            if (options) options.style.display = "block";
-
-            showNotification("Chatora", "Account created successfully!");
-
-        } catch (error) {
-            if (message) {
-                message.textContent = error.message;
-            } else {
-                alert(error.message);
-            }
-        } finally {
-            signupBtn.disabled = false;
-            signupBtn.textContent = "Create Account";
-        }
-    });
-}
-
+// signup.html and login.html now handle their own
+// Email OTP and Telegram OTP requests and verification.
+//
+// Do not add the old /signup, /verify-email,
+// SMS or voice verification listeners here.
+// This prevents duplicate authentication requests.
 
 // ========================================
-// 29. EMAIL VERIFICATION
-// ========================================
-
-const emailVerifyBtn = document.getElementById("emailVerifyBtn");
-
-if (emailVerifyBtn) {
-    emailVerifyBtn.addEventListener("click", async function () {
-        const email = localStorage.getItem("pendingVerificationEmail");
-
-        if (!email) {
-            alert("Please create an account first.");
-            return;
-        }
-
-        const code = prompt("Enter the verification code sent by the server:");
-
-        if (!code) return;
-
-        try {
-            const response = await fetch(getBackendURL() + "/verify-email", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    email,
-                    code: code.trim()
-                })
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Verification failed.");
-            }
-
-            localStorage.removeItem("pendingVerificationEmail");
-
-            alert("Email verified successfully!");
-            openCPPage("login.html");
-
-        } catch (error) {
-            alert(error.message);
-        }
-    });
-}
-
-
-// ========================================
-// 30. SMS AND VOICE VERIFICATION
-// ========================================
-
-connectButton("smsVerifyBtn", "verification.html");
-connectButton("voiceVerifyBtn", "verification.html");
 
 
 // ========================================
@@ -1431,13 +1323,13 @@ if (logoutBtn) {
         if (!confirm("Are you sure you want to log out?")) return;
 
         localStorage.removeItem("loggedIn");
-        localStorage.removeItem("ChatoraToken");
+        localStorage.removeItem("chatoraToken");
         localStorage.removeItem("ChatoraUserId");
         localStorage.removeItem("ChatoraUserName");
         localStorage.removeItem("ChatoraUserEmail");
         localStorage.removeItem("ChatoraUserPhone");
 
-        openCPPage("login.html");
+        openChatoraPage("login.html");
     });
 }
 
