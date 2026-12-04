@@ -1,10 +1,13 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#075e54">
 <title>Chatora - Sign Up</title>
-<link rel="stylesheet" href="style.css"><style>
+<link rel="stylesheet" href="style.css">
+
+<style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;font-family:Arial,sans-serif;background:#f0f2f5}
 .signup-page{min-height:100vh;width:100%;display:flex;justify-content:center;align-items:center;padding:25px 15px}
@@ -23,7 +26,7 @@ body{margin:0;min-height:100vh;font-family:Arial,sans-serif;background:#f0f2f5}
 #signupMessage,#verificationMessage{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 .signup-box a{color:#075e54;font-weight:bold;text-decoration:none}
 .signup-box a:hover{text-decoration:underline}
-.telegram-link{display:block;padding:12px;margin:12px 0;background:#229ed9;color:white!important;border-radius:8px}
+.telegram-link{display:block;padding:12px;margin:12px 0;background:#229ed9;color:white!important;border-radius:8px;font-weight:bold}
 @media(max-width:480px){
 .signup-page{align-items:flex-start;padding:15px 10px}
 .signup-box{max-width:100%;padding:22px 17px;border-radius:12px}
@@ -33,10 +36,25 @@ body{margin:0;min-height:100vh;font-family:Arial,sans-serif;background:#f0f2f5}
 #verificationOptions{padding:14px}
 }
 @media(max-width:340px){.signup-box{padding:18px 12px}.signup-box h2{font-size:20px}}
-</style></head><body>
+</style>
+</head>
+
+<body>
 <div class="signup-page">
-<div class="signup-box"><img src="images/chatora-logo.jpeg" class="signup-logo" alt="Chatora"><h2>Create Chatora Account</h2>
-<p>Sign up to start chatting</p><form id="signupForm"><input type="text" id="signupName" placeholder="Full name" autocomplete="name" required><input type="email" id="signupEmail" placeholder="Email address" autocomplete="email" required><select id="countryCode" aria-label="Country code">
+<div class="signup-box">
+
+<img src="images/chatora-logo.jpeg" class="signup-logo" alt="Chatora">
+
+<h2>Create Chatora Account</h2>
+<p>Sign up to start chatting</p>
+
+<form id="signupForm">
+
+<input type="text" id="signupName" placeholder="Full name" autocomplete="name" required>
+
+<input type="email" id="signupEmail" placeholder="Email address" autocomplete="email" required>
+
+<select id="countryCode" aria-label="Country code">
 <option value="+234" selected>Nigeria (+234)</option>
 <option value="+1">United States/Canada (+1)</option>
 <option value="+44">United Kingdom (+44)</option>
@@ -105,17 +123,46 @@ body{margin:0;min-height:100vh;font-family:Arial,sans-serif;background:#f0f2f5}
 <option value="+84">Vietnam (+84)</option>
 <option value="+260">Zambia (+260)</option>
 <option value="+263">Zimbabwe (+263)</option>
-</select><input type="tel" id="signupPhone" placeholder="Phone number" autocomplete="tel" inputmode="tel" required><button type="submit" id="signupBtn">Continue</button>
+</select>
 
-</form><p id="signupMessage" role="status"></p><div id="verificationOptions" style="display:none;"><h3>Verify your account</h3>
-<p>Choose how you want to receive your verification code:</p><button type="button" id="emailVerifyBtn">📧 Receive code by Email</button>
+<input type="tel" id="signupPhone" placeholder="Phone number" autocomplete="tel" inputmode="tel" required>
 
-<button type="button" id="telegramVerifyBtn">✈️ Receive code by Telegram</button>
+<button type="submit" id="signupBtn">Continue</button>
 
-<div id="telegramLinkArea"></div><input type="text" id="verificationCode" placeholder="Enter 6-digit verification code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><button type="button" id="confirmCodeBtn">Confirm Code</button>
+</form>
 
-<p id="verificationMessage" role="status"></p></div><p>Already have an account? <a href="login.html">Login</a></p></div>
-</div><script>
+<p id="signupMessage" role="status"></p>
+
+<div id="verificationOptions" style="display:none;">
+
+<h3>Verify your account</h3>
+
+<p>Choose how you want to receive your verification code:</p>
+
+<button type="button" id="emailVerifyBtn">
+📧 Receive code by Email
+</button>
+
+<button type="button" id="telegramVerifyBtn">
+✈️ Receive code by Telegram
+</button>
+
+<div id="telegramLinkArea"></div>
+
+<input type="text" id="verificationCode" placeholder="Enter 6-digit verification code" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+
+<button type="button" id="confirmCodeBtn">Confirm Code</button>
+
+<p id="verificationMessage" role="status"></p>
+
+</div>
+
+<p>Already have an account? <a href="login.html">Login</a></p>
+
+</div>
+</div>
+
+<script>
 const API_URL = (
     window.location.hostname === "localhost" ||
     window.location.hostname === "127.0.0.1"
@@ -134,6 +181,7 @@ const telegramLinkArea = document.getElementById("telegramLinkArea");
 
 let signupPhoneNumber = "";
 let signupDetails = null;
+let telegramVerificationLink = "";
 
 signupForm.addEventListener("submit", function(event) {
     event.preventDefault();
@@ -141,6 +189,7 @@ signupForm.addEventListener("submit", function(event) {
     const name = document.getElementById("signupName").value.trim();
     const email = document.getElementById("signupEmail").value.trim().toLowerCase();
     const countryCode = document.getElementById("countryCode").value;
+
     let phone = document.getElementById("signupPhone").value.trim();
 
     if (!name || !email || !phone) {
@@ -160,7 +209,9 @@ signupForm.addEventListener("submit", function(event) {
             signupMessage.textContent = "Please enter a valid international phone number.";
             return;
         }
+
         signupPhoneNumber = phone;
+
     } else {
         phone = phone.replace(/\D/g, "");
 
@@ -176,81 +227,151 @@ signupForm.addEventListener("submit", function(event) {
         signupPhoneNumber = countryCode + phone;
     }
 
-    signupDetails = {name, email, phone: signupPhoneNumber};
+    signupDetails = {
+        name,
+        email,
+        phone: signupPhoneNumber
+    };
 
-    signupMessage.textContent = "Your details are ready. Choose how to receive your code.";
-    verificationMessage.textContent = "";
+    telegramVerificationLink = "";
     telegramLinkArea.innerHTML = "";
+
+    document.getElementById("verificationCode").value = "";
+
+    signupMessage.textContent =
+        "Your details are ready. Choose how to receive your code.";
+
+    verificationMessage.textContent = "";
+
     verificationOptions.style.display = "block";
 
-    verificationOptions.scrollIntoView({behavior:"smooth",block:"nearest"});
+    verificationOptions.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+    });
 });
 
 async function requestCode(method) {
+
     if (!signupDetails) {
-        verificationMessage.textContent = "Please enter your details first.";
+        verificationMessage.textContent =
+            "Please enter your details first.";
         return;
     }
 
-    verificationMessage.textContent = "Requesting verification code...";
+    verificationMessage.textContent =
+        "Requesting verification code...";
+
     emailBtn.disabled = true;
     telegramBtn.disabled = true;
+    confirmBtn.disabled = true;
+
     telegramLinkArea.innerHTML = "";
 
     try {
-        const response = await fetch(API_URL + "/auth/signup/request-code", {
-            method:"POST",
-            headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({
-                name:signupDetails.name,
-                email:signupDetails.email,
-                phone:signupDetails.phone,
-                method:method
-            })
-        });
+
+        const response = await fetch(
+            API_URL + "/auth/signup/request-code",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    name: signupDetails.name,
+                    email: signupDetails.email,
+                    phone: signupDetails.phone,
+                    method: method
+                })
+            }
+        );
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.message || "Could not request verification code.");
+            throw new Error(
+                data.message || "Could not request verification code."
+            );
         }
 
-        verificationMessage.textContent = data.message || "Verification code sent.";
+        verificationMessage.textContent =
+            data.message || "Verification request successful.";
 
-        if (method === "telegram" && data.telegramLink) {
+        if (method === "telegram") {
+
+            if (!data.telegramLink) {
+                throw new Error(
+                    "The server did not return a Telegram verification link. Please try again."
+                );
+            }
+
+            const parsedLink = new URL(data.telegramLink);
+
+            if (
+                parsedLink.hostname !== "t.me" ||
+                !parsedLink.searchParams.get("start")
+            ) {
+                throw new Error(
+                    "The Telegram verification link is invalid."
+                );
+            }
+
+            // Keep the exact unique link generated by the server.
+            telegramVerificationLink = parsedLink.href;
+
             const link = document.createElement("a");
-            link.href = data.telegramLink;
+
+            link.href = telegramVerificationLink;
             link.target = "_blank";
             link.rel = "noopener noreferrer";
             link.className = "telegram-link";
             link.textContent = "Open Chatora Telegram Bot";
+
             telegramLinkArea.appendChild(link);
 
             verificationMessage.textContent =
-                data.message || "Open the bot and press Start to link Telegram. Follow the instructions to receive your code.";
+                "Your Telegram verification link is ready. Tap the blue button below, then press START in Telegram to receive your code.";
+
+            // Bring the actual Telegram link into view.
+            telegramLinkArea.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
         }
 
     } catch (error) {
+
         verificationMessage.textContent = error.message;
+
     } finally {
+
         emailBtn.disabled = false;
         telegramBtn.disabled = false;
+        confirmBtn.disabled = false;
     }
 }
 
-emailBtn.addEventListener("click", () => requestCode("email"));
-telegramBtn.addEventListener("click", () => requestCode("telegram"));
+emailBtn.addEventListener("click", function() {
+    requestCode("email");
+});
+
+telegramBtn.addEventListener("click", function() {
+    requestCode("telegram");
+});
 
 confirmBtn.addEventListener("click", async function() {
+
     const code = document.getElementById("verificationCode").value.trim();
 
     if (!/^\d{6}$/.test(code)) {
-        verificationMessage.textContent = "Enter the six-digit code.";
+        verificationMessage.textContent =
+            "Enter the six-digit code.";
         return;
     }
 
     if (!signupDetails) {
-        verificationMessage.textContent = "Please enter your details again.";
+        verificationMessage.textContent =
+            "Please enter your details again.";
         return;
     }
 
@@ -258,20 +379,28 @@ confirmBtn.addEventListener("click", async function() {
     confirmBtn.disabled = true;
 
     try {
-        const response = await fetch(API_URL + "/auth/signup/verify-code", {
-            method:"POST",
-            headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({
-                phone:signupDetails.phone,
-                email:signupDetails.email,
-                code:code
-            })
-        });
+
+        const response = await fetch(
+            API_URL + "/auth/signup/verify-code",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    phone: signupDetails.phone,
+                    email: signupDetails.email,
+                    code: code
+                })
+            }
+        );
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.message || "Verification failed.");
+            throw new Error(
+                data.message || "Verification failed."
+            );
         }
 
         if (data.token) {
@@ -279,20 +408,29 @@ confirmBtn.addEventListener("click", async function() {
         }
 
         if (data.user) {
-            localStorage.setItem("chatoraUser", JSON.stringify(data.user));
+            localStorage.setItem(
+                "chatoraUser",
+                JSON.stringify(data.user)
+            );
         }
 
-        verificationMessage.textContent = "Your account has been verified!";
+        verificationMessage.textContent =
+            "Your account has been verified!";
 
         if (data.token) {
             window.location.href = "home.html";
         }
 
     } catch (error) {
+
         verificationMessage.textContent = error.message;
+
     } finally {
+
         confirmBtn.disabled = false;
     }
 });
-</script></body>
+</script>
+
+</body>
 </html>
