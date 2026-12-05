@@ -356,7 +356,6 @@ return Array.isArray(data) ? data : (data.users || []);
 
 form.addEventListener("submit",async function(event){
 event.preventDefault();
-
 const name = document.getElementById("contactName").value.trim();
 const code = document.getElementById("countryCode").value;
 let number = normalizePhone(document.getElementById("phoneNumber").value);
@@ -427,7 +426,6 @@ localStorage.setItem(
     selectedKey,
     JSON.stringify(selectedPhones)
 );
-}
 
 if(alsoSavePhone){
 downloadPhoneContact(name || matchedUser.name || "Chatora User", "+" + phone);
@@ -438,7 +436,6 @@ showMessage(
 (alsoSavePhone ? " A phone contact file has also been downloaded." : ""),
 true
 );
-
 }else{
 downloadPhoneContact(name,"+" + phone);
 
